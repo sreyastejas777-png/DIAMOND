@@ -25,6 +25,7 @@ import FAQAccordion from '../components/FAQAccordion';
 import slideMachine from '../assets/images/slide-machine.svg';
 import slideTrays from '../assets/images/slide-trays.svg';
 import slideControl from '../assets/images/slide-control.svg';
+import mfImg from '../assets/mf.png';
 import { stats } from '../data/stats';
 import { whyChooseUs } from '../data/whyChooseUs';
 import { applications } from '../data/applications';
@@ -82,6 +83,7 @@ export default function Home() {
   const cardsEvenY = useTransform(smoothTestiFaqScroll, [0.05, 0.45, 0.8], [80, 0, -35]);
 
 
+
   const displayedCrops = activeCategory === 'All Featured'
     ? applications.slice(0, 12)
     : applications.filter(a => a.category === activeCategory);
@@ -91,105 +93,141 @@ export default function Home() {
       {/* HERO */}
       <section
         ref={heroRef}
-        className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-gradient-to-br from-transparent to-secondary/5 pt-24 pb-14"
+        className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-14"
       >
-        <div className="dot-grid absolute inset-0 opacity-60" />
-        <GradientBlobs variant="hero" />
-        <ParticlesBackground />
+        {/* Warm white base */}
+        <div className="absolute inset-0 bg-[#faf8f5] dark:bg-[#111113] -z-40" />
 
-        <div className="mx-auto grid w-full max-w-[1760px] min-[1600px]:max-w-[98vw] items-center gap-8 lg:gap-12 xl:gap-16 2xl:gap-20 pl-2 sm:pl-4 md:pl-6 lg:pl-6 xl:pl-8 2xl:pl-10 pr-6 sm:pr-8 lg:pr-12 xl:pr-16 2xl:pr-20 lg:grid-cols-[1.12fr_0.88fr]">
+        {/* Full Scene Background (Wall + Floor + Machine) */}
+        <div className="absolute inset-0 z-0 overflow-hidden flex items-end justify-end pointer-events-none">
+          <img
+            src={mfImg}
+            alt=""
+            className="w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%]"
+          />
+        </div>
+
+        {/* Subtle warm ambient glow behind machine area */}
+        <div className="hidden lg:block absolute right-[10%] top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#E09F3E]/8 rounded-full blur-[120px] -z-10 pointer-events-none" />
+
+
+        {/* --- MOBILE HERO (Hidden on Desktop) --- */}
+        <div className="lg:hidden mx-auto grid w-full max-w-[1760px] items-center gap-6 px-4 sm:px-6 md:px-8">
           <motion.div
             style={{ y: heroTextY }}
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col justify-center items-center text-center lg:items-start lg:text-left lg:-ml-2 xl:-ml-3"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="flex flex-col justify-center items-center text-center"
           >
-            <h1 className="font-display text-3xl sm:text-5xl md:text-5xl lg:text-6xl xl:text-6xl 2xl:text-7xl font-bold uppercase leading-[1.05] sm:leading-[1.03] tracking-tight text-primary dark:text-paper">
-              Premium Drying
+            <div className="flex items-center gap-3 mb-5">
+              <div className="h-[1.5px] w-8 bg-accent/70" />
+              <p className="text-[10px] sm:text-[11px] tracking-[0.22em] font-semibold text-primary/50 dark:text-paper/50 uppercase font-condensed">
+                Industrial Food Dehydration
+              </p>
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-[3.5rem] font-bold leading-[1.08] tracking-tight text-primary dark:text-paper">
+              Preserve{' '}
+              <span className="bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent">More.</span>
               <br />
-              Solutions.
-              <br />
-              <span className="text-accent">Taste and Preserve.</span>
+              Waste Less.
             </h1>
-            <p className="mt-6 sm:mt-7 max-w-xl xl:max-w-2xl 2xl:max-w-3xl text-base sm:text-lg xl:text-xl 2xl:text-[1.28rem] text-primary/75 dark:text-paper/75 leading-relaxed">
-              Industrial-grade moisture control engineered to eliminate food waste and unlock
-              agricultural profitability for family farms and cooperatives.
+            <p className="mt-5 sm:mt-6 max-w-md text-[15px] sm:text-base text-primary/65 dark:text-paper/65 leading-relaxed">
+              Industrial food dehydration engineered for longer shelf life and greater value from every harvest.
             </p>
-            <div className="mt-8 sm:mt-10 flex flex-wrap justify-center lg:justify-start gap-3.5 sm:gap-5">
-              <Button as={Link} to="/quote" variant="primary" icon={FaArrowRight}>
-                Get Quote
+            <div className="mt-7 sm:mt-8 flex flex-wrap justify-center gap-3.5">
+              <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
+                Get a Quote
               </Button>
               <Button as={Link} to="/products" variant="outline">
-                Explore Machine
-              </Button>
-              <Button as={Link} to="/technology" variant="glass" icon={FaPlayCircle}>
-                Watch Demo
+                Explore CalorMega
               </Button>
             </div>
           </motion.div>
 
           <motion.div
             style={{ y: heroImageY }}
-            initial={{ opacity: 0, x: 40, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.9 }}
+            initial={{ opacity: 0, y: 40, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.15 }}
             className="relative flex justify-center min-w-0"
           >
-            <div className="animate-float relative w-full max-w-[480px] lg:max-w-[540px] xl:max-w-[600px] 2xl:max-w-[680px]">
-              <Swiper
-                modules={[Autoplay, Pagination]}
-                autoplay={{ delay: 3500, disableOnInteraction: false }}
-                pagination={{ clickable: true }}
-                loop
-                className="hero-swiper relative aspect-square w-full min-w-0 rounded-[2.25rem] shadow-xl"
-              >
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideMachine}
-                    alt="CALOR MEGA industrial food dryer with feature highlights"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideTrays}
-                    alt="Inside the CALOR MEGA dryer — uniform multi-tray drying"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideControl}
-                    alt="CALOR MEGA digital precision control panel"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
-              </Swiper>
-              <FloatingBadge
-                icon={FaCheckCircle}
-                label="Food Grade Certified"
-                className="-left-4 sm:-left-6 top-6 sm:top-8"
-                delay={0.1}
-                floatDelay={0}
-              />
-              <FloatingBadge
-                icon={FaThermometerHalf}
-                label="Digital Precision Control"
-                className="-right-2 sm:-right-4 lg:-right-6 bottom-8 sm:bottom-10"
-                delay={0.3}
-                floatDelay={2}
-              />
-            </div>
+            <img
+              src={mfImg}
+              alt="CALOR MEGA industrial food dehydrator with trays loaded"
+              className="w-full max-w-[500px] sm:max-w-[600px] h-auto object-contain drop-shadow-2xl"
+            />
           </motion.div>
         </div>
 
+        {/* --- DESKTOP HERO (Reference-matched composited layout) --- */}
+        <div className="hidden lg:flex mx-auto w-full max-w-[1800px] min-[1600px]:max-w-[98vw] min-h-[78vh] items-center relative">
+          
+          {/* Left Column — Text content */}
+          <motion.div
+            style={{ y: heroTextY }}
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col justify-center items-start text-left w-[45%] xl:w-[42%] pl-6 xl:pl-14 2xl:pl-20 py-8 z-10"
+          >
+            {/* Eyebrow */}
+            <div className="flex items-center gap-4 mb-7">
+              <div className="h-[2px] w-10 bg-accent/80" />
+              <p className="text-[11px] xl:text-xs tracking-[0.22em] font-semibold text-primary/50 dark:text-paper/50 uppercase whitespace-nowrap font-condensed">
+                Industrial Food Dehydration
+              </p>
+            </div>
+            
+            {/* Heading */}
+            <h1 className="font-display text-[3.4rem] xl:text-[4.2rem] 2xl:text-[5rem] font-bold leading-[1.06] tracking-[-0.01em] text-primary dark:text-paper mb-6 uppercase">
+              PRESERVE{' '}
+              <span className="bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent">MORE.</span>
+              <br/>
+              WASTE LESS.
+            </h1>
+            
+            {/* Description */}
+            <p className="max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] text-primary/75 dark:text-paper/75 leading-[1.65] mb-10 font-normal">
+              Industrial food dehydration engineered for longer
+              shelf life and greater value from every harvest.
+            </p>
+            
+            {/* CTAs */}
+            <div className="flex flex-wrap items-center gap-4">
+              <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
+                Get a Quote
+              </Button>
+              <Button as={Link} to="/products" variant="outline">
+                Explore CalorMega
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* Right Column has been removed since the machine is in the background image */}
+
+        </div>
+
+        {/* Scroll indicator (Bottom Left) */}
         <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 text-primary/50 dark:text-paper/50"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          className="absolute bottom-8 lg:bottom-12 left-4 sm:left-6 md:left-8 lg:left-10 xl:left-20 2xl:left-28 z-20 hidden md:flex items-center gap-3 text-primary/50 dark:text-paper/50 cursor-pointer hover:text-accent transition-colors"
+          onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
         >
-          <FaChevronDown className="text-2xl" />
+          <div className="w-[22px] h-[36px] border-2 border-current rounded-full flex justify-center pt-1.5 opacity-70">
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+              className="w-1 h-1.5 bg-current rounded-full"
+            />
+          </div>
+          <span className="text-[10px] xl:text-[11px] uppercase tracking-[0.2em] font-semibold font-condensed">
+            Scroll down to discover
+          </span>
         </motion.div>
       </section>
 

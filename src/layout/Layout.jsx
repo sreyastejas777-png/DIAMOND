@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import RouteFallback from '../components/RouteFallback';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -17,6 +17,13 @@ export default function Layout() {
   const isHome = location.pathname === '/';
   const isTechnology = location.pathname.startsWith('/technology');
 
+  // Track visited paths so revisits skip the entrance animation
+  const visitedRef = useRef(new Set());
+  const isRevisit = visitedRef.current.has(location.pathname);
+  if (!isRevisit) {
+    visitedRef.current.add(location.pathname);
+  }
+
   return (
     <div className="relative min-h-screen flex flex-col bg-bg dark:bg-[#0c0c0e] text-primary dark:text-paper transition-colors duration-300 overflow-x-hidden">
       <ScrollToTop />
@@ -30,9 +37,9 @@ export default function Layout() {
       )}
       <motion.main
         key={location.pathname}
-        initial={{ opacity: 0, y: 10 }}
+        initial={isRevisit ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: isRevisit ? 0.05 : 0.3, ease: [0.22, 1, 0.36, 1] }}
         className={`flex-1 flex flex-col ${isHome ? '' : 'pb-4'}`}
       >
         <Suspense fallback={<RouteFallback />}>
