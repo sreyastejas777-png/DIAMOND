@@ -2,12 +2,19 @@ export default {
   name: 'homeHero',
   title: 'Home Hero Background (Desktop)',
   type: 'document',
+  groups: [
+    { name: 'images', title: 'Background & Transitions', default: true },
+    { name: 'layout', title: 'Image & Content Placement' },
+    { name: 'content', title: 'Text Content' },
+    { name: 'style', title: 'Colors & Typography' },
+  ],
   fields: [
     {
       name: 'title',
       title: 'Title',
       type: 'string',
       initialValue: 'Desktop Hero Background Images',
+      group: 'images',
     },
     {
       name: 'transitionSeconds',
@@ -16,6 +23,7 @@ export default {
       description: 'How many seconds each background image stays visible before transitioning (default: 5).',
       initialValue: 5,
       validation: Rule => Rule.min(2).max(20),
+      group: 'images',
     },
     {
       name: 'transitionStyle',
@@ -34,12 +42,14 @@ export default {
         layout: 'radio',
       },
       initialValue: 'auto',
+      group: 'images',
     },
     {
       name: 'images',
       title: 'Background Images (1804 × 872 ratio)',
       type: 'array',
       description: 'Upload wide landscape images close to 1804 × 872 (~2.07:1 aspect ratio). Multiple images will transition automatically on desktop.',
+      group: 'images',
       of: [
         {
           type: 'image',
@@ -66,6 +76,202 @@ export default {
             }),
         },
       ],
+    },
+
+    // --- IMAGE & CONTENT PLACEMENT ---
+    {
+      name: 'imagePosition',
+      title: 'Image Alignment',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: [
+          { title: 'Bottom (Default)', value: 'bottom' },
+          { title: 'Center', value: 'center' },
+          { title: 'Top', value: 'top' },
+          { title: 'Left', value: 'left' },
+          { title: 'Right', value: 'right' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'bottom',
+    },
+    {
+      name: 'imageOffsetY',
+      title: 'Image Vertical Offset (%)',
+      type: 'number',
+      description: 'Shift the background image up (negative, e.g. -5) or down (positive, e.g. 5). Default is 5.',
+      initialValue: 5,
+      validation: Rule => Rule.min(-30).max(30),
+      group: 'layout',
+    },
+    {
+      name: 'imageScale',
+      title: 'Image Zoom Scale',
+      type: 'number',
+      description: 'Zoom level for the background image (0.85 to 1.25). Default is 1.',
+      initialValue: 1,
+      validation: Rule => Rule.min(0.85).max(1.25),
+      group: 'layout',
+    },
+    {
+      name: 'contentPlacement',
+      title: 'Text Content Placement',
+      type: 'string',
+      group: 'layout',
+      description: 'Place the hero text on the left, center, or right depending on the image.',
+      options: {
+        list: [
+          { title: 'Left (Default)', value: 'left' },
+          { title: 'Center', value: 'center' },
+          { title: 'Right', value: 'right' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'left',
+    },
+    {
+      name: 'textBackdrop',
+      title: 'Readability Backdrop Behind Text',
+      type: 'string',
+      group: 'layout',
+      description: 'Add a soft frosted backdrop behind the text if the photo is busy.',
+      options: {
+        list: [
+          { title: 'None (Default)', value: 'none' },
+          { title: 'Soft Light Glass', value: 'softLight' },
+          { title: 'Soft Dark Glass', value: 'softDark' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'none',
+    },
+
+    // --- TEXT CONTENT ---
+    {
+      name: 'eyebrow',
+      title: 'Eyebrow Label',
+      type: 'string',
+      initialValue: 'Industrial Food Dehydration',
+      group: 'content',
+    },
+    {
+      name: 'headingLine1',
+      title: 'Heading Line 1',
+      type: 'string',
+      initialValue: 'PRESERVE',
+      group: 'content',
+    },
+    {
+      name: 'headingHighlight',
+      title: 'Heading Highlighted Word',
+      type: 'string',
+      initialValue: 'MORE.',
+      group: 'content',
+    },
+    {
+      name: 'headingLine2',
+      title: 'Heading Line 2',
+      type: 'string',
+      initialValue: 'WASTE LESS.',
+      group: 'content',
+    },
+    {
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      initialValue: 'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.',
+      group: 'content',
+    },
+    {
+      name: 'primaryButtonText',
+      title: 'Primary Button Text',
+      type: 'string',
+      initialValue: 'Get a Quote',
+      group: 'content',
+    },
+    {
+      name: 'secondaryButtonText',
+      title: 'Secondary Button Text',
+      type: 'string',
+      initialValue: 'Explore Innova Tech',
+      group: 'content',
+    },
+
+    // --- COLORS & TYPOGRAPHY ---
+    {
+      name: 'headingFont',
+      title: 'Heading Font Style',
+      type: 'string',
+      group: 'style',
+      options: {
+        list: [
+          { title: 'Playfair Display (Default Serif)', value: 'display' },
+          { title: 'Roboto / Inter (Clean Sans)', value: 'sans' },
+          { title: 'Roboto Condensed (Bold Industrial)', value: 'condensed' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'display',
+    },
+    {
+      name: 'bodyFont',
+      title: 'Description Font Style',
+      type: 'string',
+      group: 'style',
+      options: {
+        list: [
+          { title: 'Roboto / Inter (Default Sans)', value: 'sans' },
+          { title: 'Playfair Display (Serif)', value: 'display' },
+          { title: 'Roboto Condensed', value: 'condensed' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'sans',
+    },
+    {
+      name: 'headingSize',
+      title: 'Heading Font Size',
+      type: 'string',
+      group: 'style',
+      options: {
+        list: [
+          { title: 'Compact', value: 'sm' },
+          { title: 'Medium', value: 'md' },
+          { title: 'Large (Default)', value: 'lg' },
+          { title: 'Extra Large', value: 'xl' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'lg',
+    },
+    {
+      name: 'headingColor',
+      title: 'Heading Text Color (Hex, e.g. #1C1C1C or #FFFFFF)',
+      type: 'string',
+      description: 'Leave blank to use default theme color.',
+      group: 'style',
+    },
+    {
+      name: 'highlightColor',
+      title: 'Highlighted Word Color (Hex, e.g. #E09F3E)',
+      type: 'string',
+      description: 'Leave blank to use default gold gradient.',
+      group: 'style',
+    },
+    {
+      name: 'descriptionColor',
+      title: 'Description Text Color (Hex, e.g. #333333 or #F5F5F5)',
+      type: 'string',
+      description: 'Leave blank to use default theme color.',
+      group: 'style',
+    },
+    {
+      name: 'eyebrowColor',
+      title: 'Eyebrow Text Color (Hex, e.g. #666666 or #FFFFFF)',
+      type: 'string',
+      description: 'Leave blank to use default theme color.',
+      group: 'style',
     },
   ],
   preview: {

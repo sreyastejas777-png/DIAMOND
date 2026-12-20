@@ -73,6 +73,27 @@ function getHeroVariants(style) {
   }
 }
 
+const FONT_CLASS_MAP = {
+  display: 'font-display',
+  sans: 'font-sans',
+  condensed: 'font-condensed',
+};
+
+const HEADING_SIZE_MAP = {
+  sm: 'text-[2.6rem] xl:text-[3.2rem] 2xl:text-[3.8rem]',
+  md: 'text-[3rem] xl:text-[3.7rem] 2xl:text-[4.4rem]',
+  lg: 'text-[3.4rem] xl:text-[4.2rem] 2xl:text-[5rem]',
+  xl: 'text-[3.8rem] xl:text-[4.7rem] 2xl:text-[5.6rem]',
+};
+
+const IMAGE_OBJECT_POSITION_MAP = {
+  bottom: 'object-bottom',
+  center: 'object-center',
+  top: 'object-top',
+  left: 'object-left',
+  right: 'object-right',
+};
+
 export default function Home() {
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
@@ -80,6 +101,28 @@ export default function Home() {
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
   const [heroTransitionStyle, setHeroTransitionStyle] = useState('auto');
+  const [heroConfig, setHeroConfig] = useState({
+    imagePosition: 'bottom',
+    imageOffsetY: 5,
+    imageScale: 1,
+    contentPlacement: 'left',
+    textBackdrop: 'none',
+    eyebrow: 'Industrial Food Dehydration',
+    headingLine1: 'PRESERVE',
+    headingHighlight: 'MORE.',
+    headingLine2: 'WASTE LESS.',
+    description:
+      'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.',
+    primaryButtonText: 'Get a Quote',
+    secondaryButtonText: 'Explore Innova Tech',
+    headingFont: 'display',
+    bodyFont: 'sans',
+    headingSize: 'lg',
+    headingColor: '',
+    highlightColor: '',
+    descriptionColor: '',
+    eyebrowColor: '',
+  });
   const springConfig = { damping: 28, stiffness: 85, mass: 0.18, restDelta: 0.001 };
 
   useEffect(() => {
@@ -89,6 +132,25 @@ export default function Home() {
         const query = `*[_type == "homeHero"] | order(_updatedAt desc)[0] {
           transitionSeconds,
           transitionStyle,
+          imagePosition,
+          imageOffsetY,
+          imageScale,
+          contentPlacement,
+          textBackdrop,
+          eyebrow,
+          headingLine1,
+          headingHighlight,
+          headingLine2,
+          description,
+          primaryButtonText,
+          secondaryButtonText,
+          headingFont,
+          bodyFont,
+          headingSize,
+          headingColor,
+          highlightColor,
+          descriptionColor,
+          eyebrowColor,
           "images": images[]{ "url": asset->url }
         }`;
         const data = await client.fetch(query);
@@ -110,6 +172,28 @@ export default function Home() {
         if (data.transitionStyle) {
           setHeroTransitionStyle(data.transitionStyle);
         }
+        setHeroConfig((prev) => ({
+          ...prev,
+          imagePosition: data.imagePosition || prev.imagePosition,
+          imageOffsetY: typeof data.imageOffsetY === 'number' ? data.imageOffsetY : prev.imageOffsetY,
+          imageScale: typeof data.imageScale === 'number' ? data.imageScale : prev.imageScale,
+          contentPlacement: data.contentPlacement || prev.contentPlacement,
+          textBackdrop: data.textBackdrop || prev.textBackdrop,
+          eyebrow: data.eyebrow || prev.eyebrow,
+          headingLine1: data.headingLine1 ?? prev.headingLine1,
+          headingHighlight: data.headingHighlight ?? prev.headingHighlight,
+          headingLine2: data.headingLine2 ?? prev.headingLine2,
+          description: data.description || prev.description,
+          primaryButtonText: data.primaryButtonText || prev.primaryButtonText,
+          secondaryButtonText: data.secondaryButtonText || prev.secondaryButtonText,
+          headingFont: data.headingFont || prev.headingFont,
+          bodyFont: data.bodyFont || prev.bodyFont,
+          headingSize: data.headingSize || prev.headingSize,
+          headingColor: data.headingColor || '',
+          highlightColor: data.highlightColor || '',
+          descriptionColor: data.descriptionColor || '',
+          eyebrowColor: data.eyebrowColor || '',
+        }));
       } catch (error) {
         console.error('Error fetching home hero images from Sanity:', error);
       }
@@ -195,19 +279,28 @@ export default function Home() {
                 ? HERO_TRANSITION_STYLES[activeHeroIdx % HERO_TRANSITION_STYLES.length]
                 : heroTransitionStyle;
             const variants = getHeroVariants(currentStyle);
+            const objPosClass = IMAGE_OBJECT_POSITION_MAP[heroConfig.imagePosition] || 'object-bottom';
             return (
-              <AnimatePresence initial={false} mode="sync">
-                <motion.img
-                  key={`${heroImages[activeHeroIdx] || mfImg}-${activeHeroIdx}`}
-                  src={heroImages[activeHeroIdx] || mfImg}
-                  alt=""
-                  variants={variants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  className="absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%] will-change-transform"
-                />
-              </AnimatePresence>
+              <div
+                className="relative w-full h-full"
+                style={{
+                  transform: `translateY(${heroConfig.imageOffsetY}%) scale(${heroConfig.imageScale})`,
+                  transformOrigin: 'center bottom',
+                }}
+              >
+                <AnimatePresence initial={false} mode="sync">
+                  <motion.img
+                    key={`${heroImages[activeHeroIdx] || mfImg}-${activeHeroIdx}`}
+                    src={heroImages[activeHeroIdx] || mfImg}
+                    alt=""
+                    variants={variants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className={`absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover ${objPosClass} will-change-transform`}
+                  />
+                </AnimatePresence>
+              </div>
             );
           })()}
         </div>
@@ -268,51 +361,99 @@ export default function Home() {
         </div>
 
         {/* --- DESKTOP HERO (Reference-matched composited layout) --- */}
-        <div className="hidden lg:flex mx-auto w-full max-w-[1800px] min-[1600px]:max-w-[98vw] min-h-[78vh] items-center relative">
-          
-          {/* Left Column — Text content */}
+        <div
+          className={`hidden lg:flex mx-auto w-full max-w-[1800px] min-[1600px]:max-w-[98vw] min-h-[78vh] items-center relative ${
+            heroConfig.contentPlacement === 'center'
+              ? 'justify-center'
+              : heroConfig.contentPlacement === 'right'
+                ? 'justify-end'
+                : 'justify-start'
+          }`}
+        >
+          {/* Text content column */}
           <motion.div
             style={{ y: heroTextY }}
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="flex flex-col justify-center items-start text-left w-[45%] xl:w-[42%] pl-6 xl:pl-14 2xl:pl-20 py-8 z-10"
+            className={`flex flex-col justify-center w-[45%] xl:w-[42%] py-8 z-10 ${
+              heroConfig.contentPlacement === 'center'
+                ? 'items-center text-center px-8'
+                : heroConfig.contentPlacement === 'right'
+                  ? 'items-start text-left pr-6 xl:pr-14 2xl:pr-20'
+                  : 'items-start text-left pl-6 xl:pl-14 2xl:pl-20'
+            } ${
+              heroConfig.textBackdrop === 'softLight'
+                ? 'rounded-3xl bg-white/65 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/40'
+                : heroConfig.textBackdrop === 'softDark'
+                  ? 'rounded-3xl bg-black/55 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/10'
+                  : ''
+            }`}
           >
             {/* Eyebrow */}
             <div className="flex items-center gap-4 mb-7">
               <div className="h-[2px] w-10 bg-accent/80" />
-              <p className="text-[11px] xl:text-xs tracking-[0.22em] font-semibold text-primary/50 dark:text-paper/50 uppercase whitespace-nowrap font-condensed">
-                Industrial Food Dehydration
+              <p
+                style={heroConfig.eyebrowColor ? { color: heroConfig.eyebrowColor } : undefined}
+                className={`text-[11px] xl:text-xs tracking-[0.22em] font-semibold uppercase whitespace-nowrap font-condensed ${
+                  heroConfig.eyebrowColor ? '' : 'text-primary/50 dark:text-paper/50'
+                }`}
+              >
+                {heroConfig.eyebrow}
               </p>
             </div>
-            
+
             {/* Heading */}
-            <h1 className="font-display text-[3.4rem] xl:text-[4.2rem] 2xl:text-[5rem] font-bold leading-[1.06] tracking-[-0.01em] text-primary dark:text-paper mb-6 uppercase">
-              PRESERVE{' '}
-              <span className="bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent">MORE.</span>
-              <br/>
-              WASTE LESS.
+            <h1
+              style={heroConfig.headingColor ? { color: heroConfig.headingColor } : undefined}
+              className={`${FONT_CLASS_MAP[heroConfig.headingFont] || 'font-display'} ${
+                HEADING_SIZE_MAP[heroConfig.headingSize] || HEADING_SIZE_MAP.lg
+              } font-bold leading-[1.06] tracking-[-0.01em] mb-6 uppercase ${
+                heroConfig.headingColor ? '' : 'text-primary dark:text-paper'
+              }`}
+            >
+              {heroConfig.headingLine1}{' '}
+              {heroConfig.headingHighlight && (
+                <span
+                  style={heroConfig.highlightColor ? { color: heroConfig.highlightColor } : undefined}
+                  className={
+                    heroConfig.highlightColor
+                      ? ''
+                      : 'bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent'
+                  }
+                >
+                  {heroConfig.headingHighlight}
+                </span>
+              )}
+              {heroConfig.headingLine2 && (
+                <>
+                  <br />
+                  {heroConfig.headingLine2}
+                </>
+              )}
             </h1>
-            
+
             {/* Description */}
-            <p className="max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] text-primary/75 dark:text-paper/75 leading-[1.65] mb-10 font-normal">
-              Industrial food dehydration engineered for longer
-              shelf life and greater value from every harvest.
+            <p
+              style={heroConfig.descriptionColor ? { color: heroConfig.descriptionColor } : undefined}
+              className={`${FONT_CLASS_MAP[heroConfig.bodyFont] || 'font-sans'} max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] leading-[1.65] mb-10 font-normal ${
+                heroConfig.descriptionColor ? '' : 'text-primary/75 dark:text-paper/75'
+              }`}
+            >
+              {heroConfig.description}
             </p>
-            
+
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4">
               <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
-                Get a Quote
+                {heroConfig.primaryButtonText}
               </Button>
               <Button as={Link} to="/products" variant="outline">
-                Explore Innova Tech
+                {heroConfig.secondaryButtonText}
               </Button>
             </div>
           </motion.div>
-
-          {/* Right Column has been removed since the machine is in the background image */}
 
         </div>
 
