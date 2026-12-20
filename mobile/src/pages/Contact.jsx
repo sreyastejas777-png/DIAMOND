@@ -1,16 +1,56 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaClock, FaCheckCircle } from 'react-icons/fa';
 import Button from '../components/Button';
 import SectionHeading from '../components/SectionHeading';
+import { client } from '../sanityClient';
 
 const initialForm = { name: '', email: '', phone: '', business: '', message: '' };
+const defaultContactInfo = {
+  address: 'Industrial Estate, Kochi, Kerala',
+  phone: '+91 99999 99999',
+  email: 'info@calormega.com',
+  workingHours: 'Mon - Sat: 9:00 AM - 6:00 PM',
+  mapEmbedUrl: 'https://www.google.com/maps?q=Kochi,Kerala,India&output=embed',
+};
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      try {
+        const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
+          address,
+          phone,
+          email,
+          workingHours,
+          mapEmbedUrl
+        }`;
+        const data = await client.fetch(query);
+        if (data) {
+          setContactInfo({
+            address: data.address || defaultContactInfo.address,
+            phone: data.phone || defaultContactInfo.phone,
+            email: data.email || defaultContactInfo.email,
+            workingHours: data.workingHours || defaultContactInfo.workingHours,
+            mapEmbedUrl: data.mapEmbedUrl || defaultContactInfo.mapEmbedUrl,
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching contact info from Sanity:', err);
+      }
+    };
+    fetchContactInfo();
+  }, []);
+
+  const mapSrc = contactInfo.mapEmbedUrl.startsWith('http')
+    ? contactInfo.mapEmbedUrl
+    : `https://www.google.com/maps?q=${encodeURIComponent(contactInfo.mapEmbedUrl)}&output=embed`;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -83,7 +123,7 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary-text text-sm">Address</p>
-                <p className="text-xs text-secondary-text">Industrial Estate, Kochi, Kerala</p>
+                <p className="text-xs text-secondary-text">{contactInfo.address}</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -92,8 +132,8 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary-text text-sm">Phone</p>
-                <a href="tel:+919999999999" className="text-xs text-secondary-text hover:text-accent">
-                  +91 99999 99999
+                <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="text-xs text-secondary-text hover:text-accent">
+                  {contactInfo.phone}
                 </a>
               </div>
             </div>
@@ -103,9 +143,18 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary-text text-sm">Email</p>
-                <a href="mailto:info@calormega.com" className="text-xs text-secondary-text hover:text-accent">
-                  info@calormega.com
+                <a href={`mailto:${contactInfo.email}`} className="text-xs text-secondary-text hover:text-accent">
+                  {contactInfo.email}
                 </a>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                <FaClock />
+              </span>
+              <div>
+                <p className="font-semibold text-primary-text text-sm">Working Hours</p>
+                <p className="text-xs text-secondary-text">{contactInfo.workingHours}</p>
               </div>
             </div>
           </div>
@@ -113,7 +162,7 @@ export default function Contact() {
           <div className="mt-4 overflow-hidden rounded-2xl shadow-sm border border-border">
             <iframe
               title="CALOR MEGA location"
-              src="https://www.google.com/maps?q=Kochi,Kerala,India&output=embed"
+              src={mapSrc}
               width="100%"
               height="200"
               style={{ border: 0 }}

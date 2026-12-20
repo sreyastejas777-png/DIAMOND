@@ -1,16 +1,56 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaClock, FaCheckCircle } from 'react-icons/fa';
 import Button from '../components/Button';
 import SectionHeading from '../components/SectionHeading';
+import { client } from '../sanityClient';
 
 const initialForm = { name: '', email: '', phone: '', business: '', message: '' };
+const defaultContactInfo = {
+  address: 'Industrial Estate, Kochi, Kerala, India',
+  phone: '+91 99999 99999',
+  email: 'info@calormega.com',
+  workingHours: 'Mon - Sat: 9:00 AM - 6:00 PM',
+  mapEmbedUrl: 'https://www.google.com/maps?q=Kochi,Kerala,India&output=embed',
+};
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      try {
+        const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
+          address,
+          phone,
+          email,
+          workingHours,
+          mapEmbedUrl
+        }`;
+        const data = await client.fetch(query);
+        if (data) {
+          setContactInfo({
+            address: data.address || defaultContactInfo.address,
+            phone: data.phone || defaultContactInfo.phone,
+            email: data.email || defaultContactInfo.email,
+            workingHours: data.workingHours || defaultContactInfo.workingHours,
+            mapEmbedUrl: data.mapEmbedUrl || defaultContactInfo.mapEmbedUrl,
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching contact info from Sanity:', err);
+      }
+    };
+    fetchContactInfo();
+  }, []);
+
+  const mapSrc = contactInfo.mapEmbedUrl.startsWith('http')
+    ? contactInfo.mapEmbedUrl
+    : `https://www.google.com/maps?q=${encodeURIComponent(contactInfo.mapEmbedUrl)}&output=embed`;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -82,7 +122,7 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary dark:text-paper">Address</p>
-                <p className="text-sm text-primary/65 dark:text-paper/65">Industrial Estate, Kochi, Kerala, India</p>
+                <p className="text-sm text-primary/65 dark:text-paper/65">{contactInfo.address}</p>
               </div>
             </div>
             <div className="flex items-start gap-4">
@@ -91,8 +131,8 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary dark:text-paper">Phone</p>
-                <a href="tel:+919999999999" className="text-sm text-primary/65 dark:text-paper/65 hover:text-accent">
-                  +91 99999 99999
+                <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="text-sm text-primary/65 dark:text-paper/65 hover:text-accent">
+                  {contactInfo.phone}
                 </a>
               </div>
             </div>
@@ -102,8 +142,8 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary dark:text-paper">Email</p>
-                <a href="mailto:info@calormega.com" className="text-sm text-primary/65 dark:text-paper/65 hover:text-accent">
-                  info@calormega.com
+                <a href={`mailto:${contactInfo.email}`} className="text-sm text-primary/65 dark:text-paper/65 hover:text-accent">
+                  {contactInfo.email}
                 </a>
               </div>
             </div>
@@ -113,7 +153,7 @@ export default function Contact() {
               </span>
               <div>
                 <p className="font-semibold text-primary dark:text-paper">Working Hours</p>
-                <p className="text-sm text-primary/65 dark:text-paper/65">Mon - Sat: 9:00 AM - 6:00 PM</p>
+                <p className="text-sm text-primary/65 dark:text-paper/65">{contactInfo.workingHours}</p>
               </div>
             </div>
           </div>
@@ -121,7 +161,7 @@ export default function Contact() {
           <div className="mt-6 overflow-hidden rounded-3xl shadow-soft">
             <iframe
               title="CALOR MEGA location"
-              src="https://www.google.com/maps?q=Kochi,Kerala,India&output=embed"
+              src={mapSrc}
               width="100%"
               height="280"
               style={{ border: 0 }}
