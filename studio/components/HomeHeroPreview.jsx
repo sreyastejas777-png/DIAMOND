@@ -33,11 +33,13 @@ export default function HomeHeroPreview() {
   const [scale, setScale] = useState(0.45);
   const [imageUrl, setImageUrl] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
-  const [dragState, setDragState] = useState(null); // { key, xField, yField, x, y }
+  const [dragState, setDragState] = useState(null);
   const dragRef = useRef(null);
 
   const images = Array.isArray(doc.images) ? doc.images : [];
-  const activeSlide = images[activeIdx] || images[0] || {};
+  const safeIdx = activeIdx < images.length ? activeIdx : 0;
+  const activeSlide = images[safeIdx] || {};
+  const activeSlideKey = activeSlide?._key || null;
   const currentRef = activeSlide?.asset?._ref;
 
   useEffect(() => {
@@ -75,10 +77,11 @@ export default function HomeHeroPreview() {
   useEffect(() => {
     const handlePointerMove = (e) => {
       if (!dragRef.current) return;
-      const { key, xField, yField, startClientX, startClientY, startX, startY, currentScale } = dragRef.current;
+      const { key, xField, yField, startClientX, startClientY, startX, startY, currentScale, slideKey } =
+        dragRef.current;
       const dx = Math.round((e.clientX - startClientX) / currentScale);
       const dy = Math.round((e.clientY - startClientY) / currentScale);
-      const next = { key, xField, yField, x: startX + dx, y: startY + dy };
+      const next = { key, xField, yField, x: startX + dx, y: startY + dy, slideKey };
       dragRef.current.latest = next;
       setDragState(next);
     };
@@ -89,11 +92,12 @@ export default function HomeHeroPreview() {
       dragRef.current = null;
       setDragState(null);
       if (latest && rawId && patch) {
+        const prefix = latest.slideKey ? `images[_key=="${latest.slideKey}"].` : '';
         patch.execute([
           {
             set: {
-              [latest.xField]: latest.x,
-              [latest.yField]: latest.y,
+              [`${prefix}${latest.xField}`]: latest.x,
+              [`${prefix}${latest.yField}`]: latest.y,
             },
           },
         ]);
@@ -108,12 +112,18 @@ export default function HomeHeroPreview() {
     };
   }, [patch, rawId]);
 
+  const numVal = (slideVal, docVal, fallback = 0) => {
+    if (typeof slideVal === 'number') return slideVal;
+    if (typeof docVal === 'number') return docVal;
+    return fallback;
+  };
+
   const startDrag = (key, xField, yField) => (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const startX = typeof doc[xField] === 'number' ? doc[xField] : 0;
-    const startY = typeof doc[yField] === 'number' ? doc[yField] : 0;
-    const initial = { key, xField, yField, x: startX, y: startY };
+    const startX = numVal(activeSlide[xField], doc[xField], 0);
+    const startY = numVal(activeSlide[yField], doc[yField], 0);
+    const initial = { key, xField, yField, x: startX, y: startY, slideKey: activeSlideKey };
     dragRef.current = {
       ...initial,
       startClientX: e.clientX,
@@ -131,42 +141,49 @@ export default function HomeHeroPreview() {
       return { x: dragState.x, y: dragState.y };
     }
     return {
-      x: typeof doc[xField] === 'number' ? doc[xField] : 0,
-      y: typeof doc[yField] === 'number' ? doc[yField] : 0,
+      x: numVal(activeSlide[xField], doc[xField], 0),
+      y: numVal(activeSlide[yField], doc[yField], 0),
     };
   };
 
-  const handleResetAllPositions = () => {
+  const handleResetPositions = () => {
     if (!rawId || !patch) return;
+    const prefix = activeSlideKey ? `images[_key=="${activeSlideKey}"].` : '';
     patch.execute([
       {
         set: {
-          eyebrowOffsetX: 0,
-          eyebrowOffsetY: 0,
-          headingLine1OffsetX: 0,
-          headingLine1OffsetY: 0,
-          highlightOffsetX: 0,
-          highlightOffsetY: 0,
-          headingLine2OffsetX: 0,
-          headingLine2OffsetY: 0,
-          descriptionOffsetX: 0,
-          descriptionOffsetY: 0,
-          buttonsOffsetX: 0,
-          buttonsOffsetY: 0,
+          [`${prefix}eyebrowOffsetX`]: 0,
+          [`${prefix}eyebrowOffsetY`]: 0,
+          [`${prefix}headingLine1OffsetX`]: 0,
+          [`${prefix}headingLine1OffsetY`]: 0,
+          [`${prefix}highlightOffsetX`]: 0,
+          [`${prefix}highlightOffsetY`]: 0,
+          [`${prefix}headingLine2OffsetX`]: 0,
+          [`${prefix}headingLine2OffsetY`]: 0,
+          [`${prefix}descriptionOffsetX`]: 0,
+          [`${prefix}descriptionOffsetY`]: 0,
+          [`${prefix}buttonsOffsetX`]: 0,
+          [`${prefix}buttonsOffsetY`]: 0,
         },
       },
     ]);
   };
 
-  const placement = doc.contentPlacement || 'left';
-  const backdrop = doc.textBackdrop || 'none';
-  const imagePos = doc.imagePosition || 'bottom';
-  const imageOffsetY = typeof doc.imageOffsetY === 'number' ? doc.imageOffsetY : 5;
-  const imageScale = typeof doc.imageScale === 'number' ? doc.imageScale : 1;
+  const placement = activeSlide.contentPlacement || doc.contentPlacement || 'left';
+  const backdrop = activeSlide.textBackdrop || doc.textBackdrop || 'none';
+  const imagePos = activeSlide.imagePosition || doc.imagePosition || 'bottom';
+  const imageOffsetY = numVal(activeSlide.imageOffsetY, doc.imageOffsetY, 5);
+  const imageScale = numVal(activeSlide.imageScale, doc.imageScale, 1);
 
-  const headingFont = FONT_FAMILY_MAP[doc.headingFont || 'display'];
-  const bodyFont = FONT_FAMILY_MAP[doc.bodyFont || 'sans'];
+  const headingFont = FONT_FAMILY_MAP[activeSlide.headingFont || doc.headingFont || 'display'];
+  const bodyFont = FONT_FAMILY_MAP[activeSlide.bodyFont || doc.bodyFont || 'sans'];
   const baseHeadingPx = HEADING_SIZE_PX[doc.headingSize || 'lg'] || 67.2;
+
+  const eyebrowSize = numVal(activeSlide.eyebrowSize, doc.eyebrowSize, 12);
+  const line1Size = numVal(activeSlide.headingLine1Size, doc.headingLine1Size, null);
+  const highlightSize = numVal(activeSlide.highlightSize, doc.highlightSize, null);
+  const line2Size = numVal(activeSlide.headingLine2Size, doc.headingLine2Size, null);
+  const descSize = numVal(activeSlide.descriptionSize, doc.descriptionSize, 18);
 
   const containerJustify =
     placement === 'center' ? 'center' : placement === 'right' ? 'flex-end' : 'flex-start';
@@ -207,6 +224,15 @@ export default function HomeHeroPreview() {
     userSelect: 'none',
   });
 
+  const eyebrowText = activeSlide.eyebrow || doc.eyebrow || 'Industrial Food Dehydration';
+  const line1Text = activeSlide.headingLine1 || doc.headingLine1 || 'PRESERVE';
+  const highlightText = activeSlide.headingHighlight || doc.headingHighlight || 'MORE.';
+  const line2Text = activeSlide.headingLine2 || doc.headingLine2 || 'WASTE LESS.';
+  const descText =
+    activeSlide.description ||
+    doc.description ||
+    'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.';
+
   return (
     <div style={{ border: '1px solid #d4d4d8', borderRadius: 12, overflow: 'hidden', background: '#faf8f5' }}>
       <style>
@@ -227,7 +253,11 @@ export default function HomeHeroPreview() {
           flexWrap: 'wrap',
         }}
       >
-        <span>LIVE DESKTOP PREVIEW — Drag any text or buttons to reposition</span>
+        <span>
+          {images.length > 0
+            ? `EDITING IMG ${safeIdx + 1} — Drag text/buttons to position for this image`
+            : 'LIVE DESKTOP PREVIEW — Drag text/buttons to reposition'}
+        </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {images.length > 1 &&
             images.map((_, i) => (
@@ -240,8 +270,8 @@ export default function HomeHeroPreview() {
                   fontSize: 11,
                   borderRadius: 999,
                   border: '1px solid rgba(255,255,255,0.25)',
-                  background: i === activeIdx ? '#E09F3E' : 'transparent',
-                  color: i === activeIdx ? '#1C1C1C' : '#fff',
+                  background: i === safeIdx ? '#E09F3E' : 'transparent',
+                  color: i === safeIdx ? '#1C1C1C' : '#fff',
                   cursor: 'pointer',
                   fontWeight: 700,
                 }}
@@ -251,7 +281,7 @@ export default function HomeHeroPreview() {
             ))}
           <button
             type="button"
-            onClick={handleResetAllPositions}
+            onClick={handleResetPositions}
             style={{
               padding: '2px 10px',
               fontSize: 11,
@@ -263,7 +293,7 @@ export default function HomeHeroPreview() {
               fontWeight: 600,
             }}
           >
-            Reset Positions
+            {activeSlideKey ? `Reset Img ${safeIdx + 1} Pos` : 'Reset Positions'}
           </button>
         </div>
       </div>
@@ -397,7 +427,7 @@ export default function HomeHeroPreview() {
                   style={{
                     margin: 0,
                     fontFamily: FONT_FAMILY_MAP.condensed,
-                    fontSize: `${doc.eyebrowSize || 12}px`,
+                    fontSize: `${eyebrowSize}px`,
                     letterSpacing: '0.22em',
                     fontWeight: 600,
                     textTransform: 'uppercase',
@@ -405,7 +435,7 @@ export default function HomeHeroPreview() {
                     color: activeSlide.eyebrowColor || doc.eyebrowColor || 'rgba(28,28,28,0.5)',
                   }}
                 >
-                  {activeSlide.eyebrow || doc.eyebrow || 'Industrial Food Dehydration'}
+                  {eyebrowText}
                 </p>
               </div>
 
@@ -427,23 +457,23 @@ export default function HomeHeroPreview() {
                   title="Drag to move Heading Line 1"
                   style={{
                     display: 'inline-block',
-                    fontSize: doc.headingLine1Size ? `${doc.headingLine1Size}px` : undefined,
+                    fontSize: line1Size ? `${line1Size}px` : undefined,
                     transform: `translate(${line1Pos.x}px, ${line1Pos.y}px)`,
                     ...draggableHoverStyle(dragState?.key === 'line1'),
                   }}
                 >
-                  {activeSlide.headingLine1 || doc.headingLine1 || 'PRESERVE'}
+                  {line1Text}
                 </span>{' '}
-                {(activeSlide.headingHighlight || doc.headingHighlight || 'MORE.') && (
+                {highlightText && (
                   <span
                     onPointerDown={startDrag('highlight', 'highlightOffsetX', 'highlightOffsetY')}
                     title="Drag to move Highlighted Word"
                     style={{
                       display: 'inline-block',
-                      fontSize: doc.highlightSize ? `${doc.highlightSize}px` : undefined,
+                      fontSize: highlightSize ? `${highlightSize}px` : undefined,
                       transform: `translate(${highlightPos.x}px, ${highlightPos.y}px)`,
                       ...draggableHoverStyle(dragState?.key === 'highlight'),
-                      ...((activeSlide.highlightColor || doc.highlightColor)
+                      ...(activeSlide.highlightColor || doc.highlightColor
                         ? { color: activeSlide.highlightColor || doc.highlightColor }
                         : {
                             backgroundImage: 'linear-gradient(to right, #C48E28, #E09F3E)',
@@ -453,22 +483,27 @@ export default function HomeHeroPreview() {
                           }),
                     }}
                   >
-                    {activeSlide.headingHighlight || doc.headingHighlight || 'MORE.'}
+                    {highlightText}
                   </span>
                 )}
-                {(activeSlide.headingLine2 || doc.headingLine2 || 'WASTE LESS.') && (
+                {line2Text && (
                   <span
                     onPointerDown={startDrag('line2', 'headingLine2OffsetX', 'headingLine2OffsetY')}
                     title="Drag to move Heading Line 2"
                     style={{
                       display: 'block',
-                      fontSize: doc.headingLine2Size ? `${doc.headingLine2Size}px` : undefined,
-                      color: activeSlide.headingLine2Color || doc.headingLine2Color || activeSlide.headingColor || doc.headingColor || '#1C1C1C',
+                      fontSize: line2Size ? `${line2Size}px` : undefined,
+                      color:
+                        activeSlide.headingLine2Color ||
+                        doc.headingLine2Color ||
+                        activeSlide.headingColor ||
+                        doc.headingColor ||
+                        '#1C1C1C',
                       transform: `translate(${line2Pos.x}px, ${line2Pos.y}px)`,
                       ...draggableHoverStyle(dragState?.key === 'line2'),
                     }}
                   >
-                    {activeSlide.headingLine2 || doc.headingLine2 || 'WASTE LESS.'}
+                    {line2Text}
                   </span>
                 )}
               </h1>
@@ -481,7 +516,7 @@ export default function HomeHeroPreview() {
                   margin: '0 0 40px 0',
                   maxWidth: '500px',
                   fontFamily: bodyFont,
-                  fontSize: `${doc.descriptionSize || 18}px`,
+                  fontSize: `${descSize}px`,
                   lineHeight: 1.65,
                   fontWeight: 400,
                   color: activeSlide.descriptionColor || doc.descriptionColor || 'rgba(28,28,28,0.75)',
@@ -489,8 +524,7 @@ export default function HomeHeroPreview() {
                   ...draggableHoverStyle(dragState?.key === 'desc'),
                 }}
               >
-                {activeSlide.description || doc.description ||
-                  'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.'}
+                {descText}
               </p>
 
               {/* Buttons (Draggable) */}
