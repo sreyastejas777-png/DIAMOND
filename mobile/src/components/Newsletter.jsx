@@ -13,18 +13,18 @@ export default function Newsletter({ className = '' }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email) return;
-    
+
     setIsLoading(true);
     setError(null);
-    
+
     try {
       // Get the current date and time formatted nicely
       const timestamp = new Date().toLocaleString();
-      
+
       // The Webhook URL from Google Apps Script
       // Replace this with your actual Google Apps Script Web App URL
-      const scriptURL = import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || 'YOUR_GOOGLE_SCRIPT_URL_HERE';
-      
+      const scriptURL = import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbwbagOzofJJtKN7mgOwkdulRPjgoEuMvtbiCWPTjdZ_L6R734WmXt7MFNm8QZazIFX2/exec';
+
       if (scriptURL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
         console.warn('Google Sheets Webhook URL is not set. Simulating success.');
         setTimeout(() => {
@@ -58,7 +58,7 @@ export default function Newsletter({ className = '' }) {
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -100,8 +100,8 @@ export default function Newsletter({ className = '' }) {
               disabled={isLoading}
               className="w-full flex-1 bg-transparent px-4 py-2 text-primary text-sm sm:text-base placeholder-primary/50 outline-none disabled:opacity-50"
             />
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isLoading}
               className="w-full sm:w-auto flex items-center justify-center p-3 bg-accent text-primary rounded-full hover:bg-secondary transition-colors shrink-0 shadow-sm disabled:opacity-75"
               aria-label="Subscribe"
