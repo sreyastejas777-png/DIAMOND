@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Target, Lightbulb, CheckCircle2, User, Building2, Calendar, BookOpen, PenTool, Layout, FileText, PhoneCall } from 'lucide-react';
 
 export default function About() {
   const { scrollY } = useScroll();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace('#', '');
+      if (id === 'profile') {
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 150);
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }, 150);
+      }
+    }
+  }, [location]);
   
   // Parallax transforms for sections
   const yHero = useTransform(scrollY, [0, 1000], [0, 40]);
@@ -108,8 +128,9 @@ export default function About() {
             <motion.div style={{ y: yVision }} className="flex flex-col gap-10 overflow-hidden py-4 px-2 transform-gpu will-change-transform">
           
           {/* VISION BOX */}
-          <motion.div 
-            className="relative p-6 rounded-3xl bg-surface border border-border shadow-skeuo-out overflow-hidden"
+          <motion.div
+            id="vision"
+            className="scroll-mt-24 relative p-6 rounded-3xl bg-surface border border-border shadow-skeuo-out overflow-hidden"
             initial={fadeUp.initial}
             whileInView={fadeUp.whileInView}
             viewport={fadeUp.viewport}
@@ -124,8 +145,9 @@ export default function About() {
           </motion.div>
 
           {/* MISSION BOX */}
-          <motion.div 
-            className="relative p-6 rounded-3xl bg-surface border border-border shadow-skeuo-out overflow-hidden"
+          <motion.div
+            id="mission"
+            className="scroll-mt-24 relative p-6 rounded-3xl bg-surface border border-border shadow-skeuo-out overflow-hidden"
             initial={fadeUp.initial}
             whileInView={fadeUp.whileInView}
             viewport={fadeUp.viewport}
@@ -140,7 +162,7 @@ export default function About() {
           </motion.div>
         </motion.div>
         {/* NEW SECTION: WEBSITE STRUCTURE (PROPOSED SITE ARCHITECTURE) */}
-        <motion.div style={{ y: yStructure }} className="flex flex-col gap-8 pt-6 border-t border-border/50 transform-gpu will-change-transform">
+        <motion.div id="structure" style={{ y: yStructure }} className="scroll-mt-24 flex flex-col gap-8 pt-6 border-t border-border/50 transform-gpu will-change-transform">
           <div className="text-center flex flex-col gap-3">
             <h2 className="text-3xl font-extrabold font-outfit text-primary-text">
               Website Structure
@@ -209,7 +231,7 @@ export default function About() {
         </motion.div>
 
         {/* NEW SECTION: TECHNICAL & DESIGN REQUIREMENTS */}
-        <motion.div style={{ y: ySpecs }} className="flex flex-col gap-8 pt-20 mt-8 border-t border-border/50 transform-gpu will-change-transform">
+        <motion.div id="requirements" style={{ y: ySpecs }} className="scroll-mt-24 flex flex-col gap-8 pt-20 mt-8 border-t border-border/50 transform-gpu will-change-transform">
           <div className="text-center flex flex-col gap-3">
             <h2 className="text-3xl font-extrabold font-outfit text-primary-text">
               Technical Specs
@@ -287,7 +309,7 @@ export default function About() {
         </motion.div>
 
         {/* 3. TEAM HIERARCHY & LEADERSHIP */}
-        <div className="flex flex-col pt-6 border-t border-border/50 relative">
+        <div id="leadership" className="scroll-mt-24 flex flex-col pt-6 border-t border-border/50 relative">
           
           <div className="sticky top-16 z-30 bg-bg pt-4 pb-2 text-center flex flex-col gap-3">
             <h2 className="text-3xl font-extrabold font-outfit text-primary-text">
