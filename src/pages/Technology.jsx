@@ -581,7 +581,7 @@ export default function Technology() {
 
             <div className="hero-cta">
               <a
-                href="https://wa.me/1234567890?text=Hello%2C%20I%20am%20interested%20in%20CALOR%20MEGA.%20Can%20I%20get%20more%20details%3F"
+                href="https://wa.me/1234567890?text=Hello%2C%20I%20am%20interested%20in%20INNOVA%20TECH.%20Can%20I%20get%20more%20details%3F"
                 className="inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-base sm:text-lg font-semibold text-white shadow-soft transition-transform hover:scale-105"
                 target="_blank"
                 rel="noopener noreferrer"

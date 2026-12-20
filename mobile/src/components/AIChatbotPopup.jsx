@@ -86,7 +86,7 @@ export default function AIChatbotPopup() {
   const [messages, setMessages] = useState([
     {
       sender: 'bot',
-      text: 'Hello! I am the CalorTech AI Assistant. I can help answer questions about our commercial dehumidifiers, crop compatibility, energy consumption, and product sizing. What would you like to know today?'
+      text: 'Hello! I am the Innova Tech AI Assistant. I can help answer questions about our commercial dehumidifiers, crop compatibility, energy consumption, and product sizing. What would you like to know today?'
     }
   ]);
   const [inputVal, setInputVal] = useState('');
@@ -153,7 +153,7 @@ export default function AIChatbotPopup() {
       } else if (lower.includes('price') || lower.includes('pricing') || lower.includes('cost') || lower.includes('buy') || lower.includes('catalog') || lower.includes('discount')) {
         botReply = 'Our catalog prices are: Calor Mega starts at $12,500; Calor Standard starts at $4,200; Calor Mini starts at $1,800. For custom cooperative pricing, volume discounts, or shipping, please click the "Chat on WhatsApp" button to reach our sales team directly.';
       } else if (lower.includes('energy') || lower.includes('power') || lower.includes('watt') || lower.includes('kilowatt') || lower.includes('kw') || lower.includes('electricity')) {
-        botReply = 'Calor Tech systems are extremely efficient. The Calor Mega consumes an average of 3.2 kW, the Calor Standard consumes 1.2 kW, and the Calor Mini consumes just 0.45 kW. Our heat-pump cycle recycles thermal energy, lowering electricity bills by up to 45%.';
+        botReply = 'Innova Tech systems are extremely efficient. The Calor Mega consumes an average of 3.2 kW, the Calor Standard consumes 1.2 kW, and the Calor Mini consumes just 0.45 kW. Our heat-pump cycle recycles thermal energy, lowering electricity bills by up to 45%.';
       } else if (lower.includes('warranty') || lower.includes('guarantee') || lower.includes('support') || lower.includes('parts') || lower.includes('repair')) {
         botReply = 'We offer a 2-Year Premium Commercial Warranty for the Calor Mega and Calor Standard (which includes certified on-site diagnostics and parts). The Calor Mini includes a 1-Year Limited Parts & Repair warranty.';
       } else {
@@ -168,7 +168,7 @@ export default function AIChatbotPopup() {
 
   const whatsappNumber = "919999999999";
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    "Hello CalorTech Systems, I am using your AI Assistant and would like to ask a custom question regarding dehumidifiers."
+    "Hello Innova Tech, I am using your AI Assistant and would like to ask a custom question regarding dehumidifiers."
   )}`;
 
   return (
@@ -198,7 +198,7 @@ export default function AIChatbotPopup() {
                 </div>
                 <div>
                   <h3 className="text-[17px] font-black font-outfit text-white tracking-wide leading-none">
-                    CalorTech Advisor
+                    Innova Tech Advisor
                   </h3>
                   <span className="text-[12px] text-white/80 font-semibold mt-1 block">
                     Automated Assistant • Online
@@ -318,7 +318,7 @@ export default function AIChatbotPopup() {
                 </button>
               </form>
               <div className="mt-2 text-center text-[10px] text-primary-text/40 dark:text-paper/40 font-sans">
-                Powered by CalorTech AI
+                Powered by Innova Tech AI
               </div>
             </div>
 

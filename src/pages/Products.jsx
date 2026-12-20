@@ -49,7 +49,7 @@ export default function Products() {
         {/* Header */}
         <div className="text-center max-w-[800px] mx-auto flex flex-col gap-4">
           <h1 className="text-4xl md:text-6xl font-black font-outfit text-transparent bg-clip-text bg-gradient-to-r from-accent via-yellow-500 to-secondary drop-shadow-sm pb-1">
-            Calor Tech Product Catalog
+            INNOVA TECH Product Catalog
           </h1>
           <p className="text-[20px] md:text-[22px] text-transparent bg-clip-text bg-gradient-to-r from-secondary-text to-accent leading-relaxed font-bold">
             Explore our line of high-capacity post-harvest dehydration hardware. Engineered for maximum reliability and ease of use.
@@ -136,7 +136,7 @@ export default function Products() {
                       View Details
                     </Link>
                     <a
-                      href={`https://wa.me/1234567890?text=Hello%20CalorTech%2C%20I%20would%20like%20to%20place%20an%20enquiry%20regarding%20the%20${encodeURIComponent(product.name)}.`}
+                      href={`https://wa.me/1234567890?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20place%20an%20enquiry%20regarding%20the%20${encodeURIComponent(product.name)}.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-8 h-14 bg-whatsapp hover:bg-whatsapp/90 active:scale-95 text-white text-[18px] font-bold rounded-lg transition-all focus:outline-none focus:ring-4 focus:ring-whatsapp"

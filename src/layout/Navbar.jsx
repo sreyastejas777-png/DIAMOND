@@ -183,7 +183,7 @@ export default function Navbar() {
                     <p className="text-[11px] text-primary/60 dark:text-paper/60 leading-relaxed font-sans">We custom design volume chambers for agricultural cooperatives.</p>
                   </div>
                   <a
-                    href="https://wa.me/919999999999?text=Hello%20CalorTech%2C%20I%20would%20like%20to%20consult%20an%20engineer%20regarding%20custom%20cooperative%20installations."
+                    href="https://wa.me/919999999999?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20consult%20an%20engineer%20regarding%20custom%20cooperative%20installations."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-10 w-full mt-3 bg-accent hover:bg-accent/90 active:scale-95 text-white text-[12px] font-black rounded-lg flex items-center justify-center gap-1 transition-all font-sans"

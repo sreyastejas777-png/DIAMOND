@@ -99,7 +99,7 @@ export default function ProductDetail() {
                 <span className="text-4xl font-extrabold text-primary-text">{product.price}</span>
               </div>
               <a
-                href={`https://wa.me/1234567890?text=Hello%20CalorTech%2C%20I%20would%20like%20to%20request%20information%20and%20purchase%20enquiry%20on%20the%20${encodeURIComponent(product.name)}.`}
+                href={`https://wa.me/1234567890?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20request%20information%20and%20purchase%20enquiry%20on%20the%20${encodeURIComponent(product.name)}.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 h-14 bg-whatsapp hover:bg-whatsapp/90 active:scale-95 text-white text-[18px] font-bold rounded-lg transition-all shadow-md focus:outline-none focus:ring-4 focus:ring-whatsapp"
@@ -238,7 +238,7 @@ export default function ProductDetail() {
         <div className="mt-8 p-5 md:p-6 rounded-3xl bg-brand-light border border-border flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left transition-colors duration-300">
           <div>
             <h3 className="text-2xl font-extrabold font-outfit text-primary-text">Want to compare other capacities?</h3>
-            <p className="text-[18px] text-secondary-text mt-1">Review the full CalorTech line from compact desktop units to commercial systems.</p>
+            <p className="text-[18px] text-secondary-text mt-1">Review the full Innova Tech line from compact desktop units to commercial systems.</p>
           </div>
           <Link
             to="/products"

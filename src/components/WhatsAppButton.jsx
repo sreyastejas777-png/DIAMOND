@@ -1,7 +1,7 @@
 import { FaWhatsapp } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 
-export default function WhatsAppButton({ phoneNumber = "919999999999", message = "Hello CalorTech Systems, I would like to inquire about your premium dehumidifiers and preservation systems." }) {
+export default function WhatsAppButton({ phoneNumber = "919999999999", message = "Hello Innova Tech, I would like to inquire about your premium dehumidifiers and preservation systems." }) {
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   return (
@@ -22,7 +22,7 @@ export default function WhatsAppButton({ phoneNumber = "919999999999", message =
         transition={{ delay: 0.8, type: 'spring' }}
         whileHover={{ scale: 1.1 }}
         className="flex items-center justify-center w-14 h-14 bg-whatsapp text-white rounded-full shadow-lg transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-whatsapp focus:ring-offset-2"
-        aria-label="Contact CalorTech via WhatsApp for enquiries"
+        aria-label="Contact Innova Tech via WhatsApp for enquiries"
       >
         {/* Outer Pulsing Glow Ring */}
         <span className="absolute inset-0 rounded-full bg-whatsapp opacity-75 animate-ping group-hover:animate-none"></span>
