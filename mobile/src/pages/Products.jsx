@@ -49,10 +49,13 @@ export default function Products() {
     <div className="w-full py-8 px-4 bg-bg min-h-screen">
       <div className="flex flex-col gap-8 w-full max-w-sm mx-auto">
         <div className="text-center flex flex-col gap-3 pb-2">
-          <h1 className="text-3xl sm:text-4xl font-black font-outfit text-transparent bg-clip-text bg-gradient-to-r from-accent via-yellow-500 to-secondary drop-shadow-sm pb-1">
-            INNOVA TECH Product Catalog
+          <h1 className="text-3xl sm:text-4xl font-black font-outfit leading-tight tracking-tight pb-1">
+            <span className="block text-primary-text">INNOVA TECH</span>
+            <span className="block bg-gradient-to-r from-[#C48E28] via-accent to-secondary bg-clip-text text-transparent">
+              Product Catalog
+            </span>
           </h1>
-          <p className="text-[16px] sm:text-[18px] text-transparent bg-clip-text bg-gradient-to-r from-secondary-text to-accent leading-relaxed font-bold">
+          <p className="text-[15px] sm:text-[17px] text-secondary-text leading-relaxed font-medium">
             Explore our line of high-capacity post-harvest dehydration hardware. Engineered for maximum reliability and ease of use.
           </p>
         </div>
