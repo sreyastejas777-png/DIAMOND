@@ -18,6 +18,24 @@ export default {
       validation: Rule => Rule.min(2).max(20),
     },
     {
+      name: 'transitionStyle',
+      title: 'Transition Style',
+      type: 'string',
+      description: 'Choose a transition effect between hero background images.',
+      options: {
+        list: [
+          { title: 'Auto-Cycle Varieties (Smooth Mix)', value: 'auto' },
+          { title: 'Smooth Crossfade', value: 'crossfade' },
+          { title: 'Slow Cinema Zoom (Ken Burns)', value: 'kenBurns' },
+          { title: 'Smooth Horizontal Slide', value: 'slide' },
+          { title: 'Soft Curtain Wipe', value: 'curtain' },
+          { title: 'Soft Blur Dissolve', value: 'blurFade' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'auto',
+    },
+    {
       name: 'images',
       title: 'Background Images (1804 × 872 ratio)',
       type: 'array',

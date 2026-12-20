@@ -35,12 +35,51 @@ import { faqs } from '../data/faqs';
 
 const homeCategories = ['All Featured', 'Fruits', 'Spices and Herbs', 'Plantations', 'Grains and Pulses', 'Nuts and Tubers'];
 
+const HERO_TRANSITION_STYLES = ['crossfade', 'kenBurns', 'slide', 'curtain', 'blurFade'];
+
+function getHeroVariants(style) {
+  switch (style) {
+    case 'kenBurns':
+      return {
+        initial: { opacity: 0, scale: 1.06 },
+        animate: { opacity: 1, scale: 1, transition: { duration: 1.4, ease: [0.16, 1, 0.3, 1] } },
+        exit: { opacity: 0, scale: 0.99, transition: { duration: 0.9, ease: 'easeOut' } },
+      };
+    case 'slide':
+      return {
+        initial: { opacity: 0, x: '6%' },
+        animate: { opacity: 1, x: '0%', transition: { duration: 0.95, ease: [0.22, 1, 0.36, 1] } },
+        exit: { opacity: 0, x: '-4%', transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
+      };
+    case 'curtain':
+      return {
+        initial: { opacity: 0.4, clipPath: 'inset(0 0 0 100%)' },
+        animate: { opacity: 1, clipPath: 'inset(0 0 0 0%)', transition: { duration: 1.05, ease: [0.22, 1, 0.36, 1] } },
+        exit: { opacity: 0, clipPath: 'inset(0 100% 0 0)', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
+      };
+    case 'blurFade':
+      return {
+        initial: { opacity: 0, filter: 'blur(8px)' },
+        animate: { opacity: 1, filter: 'blur(0px)', transition: { duration: 1.0, ease: 'easeOut' } },
+        exit: { opacity: 0, filter: 'blur(6px)', transition: { duration: 0.8, ease: 'easeIn' } },
+      };
+    case 'crossfade':
+    default:
+      return {
+        initial: { opacity: 0 },
+        animate: { opacity: 1, transition: { duration: 1.0, ease: 'easeInOut' } },
+        exit: { opacity: 0, transition: { duration: 0.9, ease: 'easeInOut' } },
+      };
+  }
+}
+
 export default function Home() {
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
   const [heroImages, setHeroImages] = useState([mfImg]);
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
+  const [heroTransitionStyle, setHeroTransitionStyle] = useState('auto');
   const springConfig = { damping: 28, stiffness: 85, mass: 0.18, restDelta: 0.001 };
 
   useEffect(() => {
@@ -49,6 +88,7 @@ export default function Home() {
       try {
         const query = `*[_type == "homeHero"] | order(_updatedAt desc)[0] {
           transitionSeconds,
+          transitionStyle,
           "images": images[]{ "url": asset->url }
         }`;
         const data = await client.fetch(query);
@@ -56,11 +96,19 @@ export default function Home() {
 
         const urls = (data.images || []).map((img) => img?.url).filter(Boolean);
         if (urls.length > 0) {
+          // Preload all Sanity images before switching to avoid flicker
+          urls.forEach((url) => {
+            const preload = new Image();
+            preload.src = url;
+          });
           setHeroImages(urls);
           setActiveHeroIdx(0);
         }
         if (typeof data.transitionSeconds === 'number' && data.transitionSeconds >= 2) {
           setHeroIntervalMs(data.transitionSeconds * 1000);
+        }
+        if (data.transitionStyle) {
+          setHeroTransitionStyle(data.transitionStyle);
         }
       } catch (error) {
         console.error('Error fetching home hero images from Sanity:', error);
@@ -141,18 +189,27 @@ export default function Home() {
 
         {/* Full Scene Background (Wall + Floor + Machine) */}
         <div className="hidden lg:flex absolute inset-0 z-0 overflow-hidden items-end justify-end pointer-events-none">
-          <AnimatePresence mode="sync">
-            <motion.img
-              key={heroImages[activeHeroIdx] || mfImg}
-              src={heroImages[activeHeroIdx] || mfImg}
-              alt=""
-              initial={{ opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%]"
-            />
-          </AnimatePresence>
+          {(() => {
+            const currentStyle =
+              heroTransitionStyle === 'auto'
+                ? HERO_TRANSITION_STYLES[activeHeroIdx % HERO_TRANSITION_STYLES.length]
+                : heroTransitionStyle;
+            const variants = getHeroVariants(currentStyle);
+            return (
+              <AnimatePresence initial={false} mode="sync">
+                <motion.img
+                  key={`${heroImages[activeHeroIdx] || mfImg}-${activeHeroIdx}`}
+                  src={heroImages[activeHeroIdx] || mfImg}
+                  alt=""
+                  variants={variants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%] will-change-transform"
+                />
+              </AnimatePresence>
+            );
+          })()}
         </div>
 
         {/* Subtle warm ambient glow behind machine area */}
