@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SUGGESTED_QUESTIONS, getChatbotReply } from '../utils/chatbotEngine';
 import { Send, X } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 
@@ -104,12 +105,7 @@ export default function AIChatbotPopup() {
     }
   }, [isOpen]);
 
-  const suggestedQuestions = [
-    "What size room does Calor Mega support?",
-    "Which crops are suitable for drying?",
-    "What is the starting price?",
-    "How much energy is consumed?"
-  ];
+  const suggestedQuestions = SUGGESTED_QUESTIONS;
 
   // Auto-scroll to bottom of chat
   useEffect(() => {
@@ -142,28 +138,11 @@ export default function AIChatbotPopup() {
 
     // Generate bot reply after a premium typing lag
     setTimeout(() => {
-      const lower = textToSend.toLowerCase();
-      let botReply = '';
-      let isWhatsAppRedirect = false;
-
-      if (lower.includes('size') || lower.includes('room') || lower.includes('square') || lower.includes('sq ft') || lower.includes('dimension') || lower.includes('mega') || lower.includes('standard') || lower.includes('mini')) {
-        botReply = 'The Calor Mega is a walk-in 10x10 foot room suitable for spaces up to 1,000 sq ft. The Calor Standard is built as a cabinet for rooms up to 350 sq ft, while the Calor Mini fits comfortably on any desk and supports up to 80 sq ft.';
-      } else if (lower.includes('crop') || lower.includes('fruit') || lower.includes('mango') || lower.includes('agricultural') || lower.includes('drying') || lower.includes('herb') || lower.includes('seed') || lower.includes('botanical')) {
-        botReply = 'Our heat-pump technology is highly compatible with fruits (mango, banana, citrus segments), herbs, seeds, nuts, and medicinal botanicals. Drying at moderate temperatures (38°C to 55°C) keeps colors, vitamins, and natural flavors fully intact.';
-      } else if (lower.includes('price') || lower.includes('pricing') || lower.includes('cost') || lower.includes('buy') || lower.includes('catalog') || lower.includes('discount')) {
-        botReply = 'Our catalog prices are: Calor Mega starts at $12,500; Calor Standard starts at $4,200; Calor Mini starts at $1,800. For custom cooperative pricing, volume discounts, or shipping, please click the "Chat on WhatsApp" button to reach our sales team directly.';
-      } else if (lower.includes('energy') || lower.includes('power') || lower.includes('watt') || lower.includes('kilowatt') || lower.includes('kw') || lower.includes('electricity')) {
-        botReply = 'Innova Tech systems are extremely efficient. The Calor Mega consumes an average of 3.2 kW, the Calor Standard consumes 1.2 kW, and the Calor Mini consumes just 0.45 kW. Our heat-pump cycle recycles thermal energy, lowering electricity bills by up to 45%.';
-      } else if (lower.includes('warranty') || lower.includes('guarantee') || lower.includes('support') || lower.includes('parts') || lower.includes('repair')) {
-        botReply = 'We offer a 2-Year Premium Commercial Warranty for the Calor Mega and Calor Standard (which includes certified on-site diagnostics and parts). The Calor Mini includes a 1-Year Limited Parts & Repair warranty.';
-      } else {
-        botReply = 'I am a virtual assistant with limited knowledge regarding that specific inquiry. To get specific configurations or a custom quotation, we highly recommend chatting directly with our engineers and sales team on WhatsApp!';
-        isWhatsAppRedirect = true;
-      }
+      const { text: botReply, isWhatsAppRedirect } = getChatbotReply(textToSend);
 
       setIsTyping(false);
       setMessages(prev => [...prev, { sender: 'bot', text: botReply, isWhatsAppRedirect }]);
-    }, 1100);
+    }, 900);
   };
 
   const whatsappNumber = "919999999999";
