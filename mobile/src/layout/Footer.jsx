@@ -53,6 +53,13 @@ export default function Footer() {
           <Link to="/contact" className="hover:text-accent transition-colors">Contact</Link>
         </div>
 
+        {/* Legal Links */}
+        <div className="flex flex-wrap justify-center gap-4 text-xs text-paper/65">
+          <Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link>
+          <span className="text-paper/30">•</span>
+          <Link to="/terms" className="hover:text-accent transition-colors">Terms of Service</Link>
+        </div>
+
         {/* Contact Info (Synced from Sanity) */}
         <div className="flex flex-col items-center gap-1.5 text-xs text-paper/70 pt-2">
           <p className="flex items-center gap-1.5">

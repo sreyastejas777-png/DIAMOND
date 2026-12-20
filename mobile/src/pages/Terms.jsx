@@ -10,7 +10,8 @@ const defaultParagraphs = [
 ];
 
 export default function Terms() {
-  const [paragraphs, setParagraphs] = useState(defaultParagraphs);
+  const [paragraphs, setParagraphs] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchTerms = async () => {
@@ -19,9 +20,14 @@ export default function Terms() {
         const data = await client.fetch(query);
         if (Array.isArray(data?.termsParagraphs) && data.termsParagraphs.length > 0) {
           setParagraphs(data.termsParagraphs);
+        } else {
+          setParagraphs(defaultParagraphs);
         }
       } catch (error) {
         console.error('Error fetching terms of service from Sanity:', error);
+        setParagraphs(defaultParagraphs);
+      } finally {
+        setLoading(false);
       }
     };
     fetchTerms();
@@ -30,11 +36,17 @@ export default function Terms() {
   return (
     <section className="mx-auto max-w-3xl px-5 py-10 md:px-8">
       <SectionHeading eyebrow="Legal" title="Terms of Service" center={false} />
-      <div className="space-y-6 text-primary/75 dark:text-paper/75 leading-relaxed">
-        {paragraphs.map((text, idx) => (
-          <p key={idx}>{text}</p>
-        ))}
-      </div>
+      {loading ? (
+        <div className="py-12 flex justify-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-4 border-b-4 border-accent"></div>
+        </div>
+      ) : (
+        <div className="space-y-6 text-primary/75 dark:text-paper/75 leading-relaxed">
+          {(paragraphs || defaultParagraphs).map((text, idx) => (
+            <p key={idx}>{text}</p>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

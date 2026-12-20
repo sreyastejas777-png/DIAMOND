@@ -15,6 +15,8 @@ import AwardsAndAchievements from './pages/AwardsAndAchievements';
 import WorkingProcess from './pages/WorkingProcess';
 import Contact from './pages/Contact';
 import GetQuote from './pages/GetQuote';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import Terms from './pages/Terms';
 
 // Redirect helper to route /applications to /technology#applications
 function ApplicationsRedirect() {
@@ -53,6 +55,8 @@ function App() {
           <Route path="/process" element={<WorkingProcess />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/quote" element={<GetQuote />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
         </Route>
       </Routes>
     </>
