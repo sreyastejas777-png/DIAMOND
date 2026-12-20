@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
+import { client } from '../sanityClient';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -37,7 +38,47 @@ const homeCategories = ['All Featured', 'Fruits', 'Spices and Herbs', 'Plantatio
 export default function Home() {
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
+  const [heroImages, setHeroImages] = useState([mfImg]);
+  const [activeHeroIdx, setActiveHeroIdx] = useState(0);
+  const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
   const springConfig = { damping: 28, stiffness: 85, mass: 0.18, restDelta: 0.001 };
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchHomeHero = async () => {
+      try {
+        const query = `*[_type == "homeHero"] | order(_updatedAt desc)[0] {
+          transitionSeconds,
+          "images": images[]{ "url": asset->url }
+        }`;
+        const data = await client.fetch(query);
+        if (!isMounted || !data) return;
+
+        const urls = (data.images || []).map((img) => img?.url).filter(Boolean);
+        if (urls.length > 0) {
+          setHeroImages(urls);
+          setActiveHeroIdx(0);
+        }
+        if (typeof data.transitionSeconds === 'number' && data.transitionSeconds >= 2) {
+          setHeroIntervalMs(data.transitionSeconds * 1000);
+        }
+      } catch (error) {
+        console.error('Error fetching home hero images from Sanity:', error);
+      }
+    };
+    fetchHomeHero();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveHeroIdx((prev) => (prev + 1) % heroImages.length);
+    }, heroIntervalMs);
+    return () => clearInterval(timer);
+  }, [heroImages, heroIntervalMs]);
 
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
@@ -99,12 +140,19 @@ export default function Home() {
         <div className="absolute inset-0 bg-[#faf8f5] dark:bg-[#111113] -z-40" />
 
         {/* Full Scene Background (Wall + Floor + Machine) */}
-        <div className="absolute inset-0 z-0 overflow-hidden flex items-end justify-end pointer-events-none">
-          <img
-            src={mfImg}
-            alt=""
-            className="w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%]"
-          />
+        <div className="hidden lg:flex absolute inset-0 z-0 overflow-hidden items-end justify-end pointer-events-none">
+          <AnimatePresence mode="sync">
+            <motion.img
+              key={heroImages[activeHeroIdx] || mfImg}
+              src={heroImages[activeHeroIdx] || mfImg}
+              alt=""
+              initial={{ opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover object-bottom translate-y-[5%]"
+            />
+          </AnimatePresence>
         </div>
 
         {/* Subtle warm ambient glow behind machine area */}
