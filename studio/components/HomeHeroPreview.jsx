@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useFormValue, useClient } from 'sanity';
+import { useFormValue, useClient, useDocumentOperation } from 'sanity';
 
 const FONT_FAMILY_MAP = {
   display: '"Playfair Display", Georgia, serif',
@@ -20,11 +20,15 @@ const DESIGN_HEIGHT = 760;
 
 export default function HomeHeroPreview() {
   const doc = useFormValue([]) || {};
+  const rawId = (doc._id || '').replace(/^drafts\./, '');
+  const { patch } = useDocumentOperation(rawId || 'homeHero', 'homeHero');
   const client = useClient({ apiVersion: '2024-01-01' });
   const containerRef = useRef(null);
   const [scale, setScale] = useState(0.45);
   const [imageUrl, setImageUrl] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
+  const [dragState, setDragState] = useState(null); // { key, xField, yField, x, y }
+  const dragRef = useRef(null);
 
   const images = Array.isArray(doc.images) ? doc.images : [];
   const currentRef = images[activeIdx]?.asset?._ref || images[0]?.asset?._ref;
@@ -61,6 +65,92 @@ export default function HomeHeroPreview() {
     };
   }, [client, currentRef]);
 
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!dragRef.current) return;
+      const { key, xField, yField, startClientX, startClientY, startX, startY, currentScale } = dragRef.current;
+      const dx = Math.round((e.clientX - startClientX) / currentScale);
+      const dy = Math.round((e.clientY - startClientY) / currentScale);
+      const next = { key, xField, yField, x: startX + dx, y: startY + dy };
+      dragRef.current.latest = next;
+      setDragState(next);
+    };
+
+    const handlePointerUp = () => {
+      if (!dragRef.current) return;
+      const latest = dragRef.current.latest;
+      dragRef.current = null;
+      setDragState(null);
+      if (latest && rawId && patch) {
+        patch.execute([
+          {
+            set: {
+              [latest.xField]: latest.x,
+              [latest.yField]: latest.y,
+            },
+          },
+        ]);
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, [patch, rawId]);
+
+  const startDrag = (key, xField, yField) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = typeof doc[xField] === 'number' ? doc[xField] : 0;
+    const startY = typeof doc[yField] === 'number' ? doc[yField] : 0;
+    const initial = { key, xField, yField, x: startX, y: startY };
+    dragRef.current = {
+      ...initial,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startX,
+      startY,
+      currentScale: scale || 0.45,
+      latest: initial,
+    };
+    setDragState(initial);
+  };
+
+  const getOffset = (key, xField, yField) => {
+    if (dragState && dragState.key === key) {
+      return { x: dragState.x, y: dragState.y };
+    }
+    return {
+      x: typeof doc[xField] === 'number' ? doc[xField] : 0,
+      y: typeof doc[yField] === 'number' ? doc[yField] : 0,
+    };
+  };
+
+  const handleResetAllPositions = () => {
+    if (!rawId || !patch) return;
+    patch.execute([
+      {
+        set: {
+          eyebrowOffsetX: 0,
+          eyebrowOffsetY: 0,
+          headingLine1OffsetX: 0,
+          headingLine1OffsetY: 0,
+          highlightOffsetX: 0,
+          highlightOffsetY: 0,
+          headingLine2OffsetX: 0,
+          headingLine2OffsetY: 0,
+          descriptionOffsetX: 0,
+          descriptionOffsetY: 0,
+          buttonsOffsetX: 0,
+          buttonsOffsetY: 0,
+        },
+      },
+    ]);
+  };
+
   const placement = doc.contentPlacement || 'left';
   const backdrop = doc.textBackdrop || 'none';
   const imagePos = doc.imagePosition || 'bottom';
@@ -95,6 +185,21 @@ export default function HomeHeroPreview() {
           }
         : {};
 
+  const eyebrowPos = getOffset('eyebrow', 'eyebrowOffsetX', 'eyebrowOffsetY');
+  const line1Pos = getOffset('line1', 'headingLine1OffsetX', 'headingLine1OffsetY');
+  const highlightPos = getOffset('highlight', 'highlightOffsetX', 'highlightOffsetY');
+  const line2Pos = getOffset('line2', 'headingLine2OffsetX', 'headingLine2OffsetY');
+  const descPos = getOffset('desc', 'descriptionOffsetX', 'descriptionOffsetY');
+  const btnPos = getOffset('buttons', 'buttonsOffsetX', 'buttonsOffsetY');
+
+  const draggableHoverStyle = (isDragging) => ({
+    cursor: isDragging ? 'grabbing' : 'grab',
+    outline: isDragging ? '2px dashed #E09F3E' : '1px dashed transparent',
+    outlineOffset: '4px',
+    borderRadius: '6px',
+    userSelect: 'none',
+  });
+
   return (
     <div style={{ border: '1px solid #d4d4d8', borderRadius: 12, overflow: 'hidden', background: '#faf8f5' }}>
       <style>
@@ -111,12 +216,14 @@ export default function HomeHeroPreview() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 8,
+          flexWrap: 'wrap',
         }}
       >
-        <span>LIVE DESKTOP PREVIEW (1440px 1:1 Scale)</span>
-        {images.length > 1 && (
-          <div style={{ display: 'flex', gap: 6 }}>
-            {images.map((_, i) => (
+        <span>LIVE DESKTOP PREVIEW — Drag any text or buttons to reposition</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {images.length > 1 &&
+            images.map((_, i) => (
               <button
                 key={i}
                 type="button"
@@ -135,8 +242,23 @@ export default function HomeHeroPreview() {
                 Img {i + 1}
               </button>
             ))}
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={handleResetAllPositions}
+            style={{
+              padding: '2px 10px',
+              fontSize: 11,
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.3)',
+              background: 'rgba(255,255,255,0.1)',
+              color: '#fff',
+              cursor: 'pointer',
+              fontWeight: 600,
+            }}
+          >
+            Reset Positions
+          </button>
+        </div>
       </div>
 
       {/* Responsive outer wrapper maintaining exact 1440:760 aspect */}
@@ -250,14 +372,17 @@ export default function HomeHeroPreview() {
                 ...backdropStyle,
               }}
             >
-              {/* Eyebrow */}
+              {/* Eyebrow (Draggable) */}
               <div
+                onPointerDown={startDrag('eyebrow', 'eyebrowOffsetX', 'eyebrowOffsetY')}
+                title="Drag to move Eyebrow"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '16px',
                   marginBottom: '28px',
-                  transform: `translate(${doc.eyebrowOffsetX || 0}px, ${doc.eyebrowOffsetY || 0}px)`,
+                  transform: `translate(${eyebrowPos.x}px, ${eyebrowPos.y}px)`,
+                  ...draggableHoverStyle(dragState?.key === 'eyebrow'),
                 }}
               >
                 <div style={{ height: '2px', width: '40px', background: 'rgba(224,159,62,0.8)' }} />
@@ -277,7 +402,7 @@ export default function HomeHeroPreview() {
                 </p>
               </div>
 
-              {/* Heading */}
+              {/* Heading (Each part individually draggable) */}
               <h1
                 style={{
                   margin: '0 0 24px 0',
@@ -291,20 +416,26 @@ export default function HomeHeroPreview() {
                 }}
               >
                 <span
+                  onPointerDown={startDrag('line1', 'headingLine1OffsetX', 'headingLine1OffsetY')}
+                  title="Drag to move Heading Line 1"
                   style={{
                     display: 'inline-block',
                     fontSize: doc.headingLine1Size ? `${doc.headingLine1Size}px` : undefined,
-                    transform: `translate(${doc.headingLine1OffsetX || 0}px, ${doc.headingLine1OffsetY || 0}px)`,
+                    transform: `translate(${line1Pos.x}px, ${line1Pos.y}px)`,
+                    ...draggableHoverStyle(dragState?.key === 'line1'),
                   }}
                 >
                   {doc.headingLine1 ?? 'PRESERVE'}
                 </span>{' '}
                 {(doc.headingHighlight ?? 'MORE.') && (
                   <span
+                    onPointerDown={startDrag('highlight', 'highlightOffsetX', 'highlightOffsetY')}
+                    title="Drag to move Highlighted Word"
                     style={{
                       display: 'inline-block',
                       fontSize: doc.highlightSize ? `${doc.highlightSize}px` : undefined,
-                      transform: `translate(${doc.highlightOffsetX || 0}px, ${doc.highlightOffsetY || 0}px)`,
+                      transform: `translate(${highlightPos.x}px, ${highlightPos.y}px)`,
+                      ...draggableHoverStyle(dragState?.key === 'highlight'),
                       ...(doc.highlightColor
                         ? { color: doc.highlightColor }
                         : {
@@ -320,11 +451,14 @@ export default function HomeHeroPreview() {
                 )}
                 {(doc.headingLine2 ?? 'WASTE LESS.') && (
                   <span
+                    onPointerDown={startDrag('line2', 'headingLine2OffsetX', 'headingLine2OffsetY')}
+                    title="Drag to move Heading Line 2"
                     style={{
                       display: 'block',
                       fontSize: doc.headingLine2Size ? `${doc.headingLine2Size}px` : undefined,
                       color: doc.headingLine2Color || doc.headingColor || '#1C1C1C',
-                      transform: `translate(${doc.headingLine2OffsetX || 0}px, ${doc.headingLine2OffsetY || 0}px)`,
+                      transform: `translate(${line2Pos.x}px, ${line2Pos.y}px)`,
+                      ...draggableHoverStyle(dragState?.key === 'line2'),
                     }}
                   >
                     {doc.headingLine2 ?? 'WASTE LESS.'}
@@ -332,8 +466,10 @@ export default function HomeHeroPreview() {
                 )}
               </h1>
 
-              {/* Description */}
+              {/* Description (Draggable) */}
               <p
+                onPointerDown={startDrag('desc', 'descriptionOffsetX', 'descriptionOffsetY')}
+                title="Drag to move Description"
                 style={{
                   margin: '0 0 40px 0',
                   maxWidth: '500px',
@@ -342,21 +478,25 @@ export default function HomeHeroPreview() {
                   lineHeight: 1.65,
                   fontWeight: 400,
                   color: doc.descriptionColor || 'rgba(28,28,28,0.75)',
-                  transform: `translate(${doc.descriptionOffsetX || 0}px, ${doc.descriptionOffsetY || 0}px)`,
+                  transform: `translate(${descPos.x}px, ${descPos.y}px)`,
+                  ...draggableHoverStyle(dragState?.key === 'desc'),
                 }}
               >
                 {doc.description ||
                   'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.'}
               </p>
 
-              {/* Buttons */}
+              {/* Buttons (Draggable) */}
               <div
+                onPointerDown={startDrag('buttons', 'buttonsOffsetX', 'buttonsOffsetY')}
+                title="Drag to move Buttons"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
                   alignItems: 'center',
                   gap: '16px',
-                  transform: `translate(${doc.buttonsOffsetX || 0}px, ${doc.buttonsOffsetY || 0}px)`,
+                  transform: `translate(${btnPos.x}px, ${btnPos.y}px)`,
+                  ...draggableHoverStyle(dragState?.key === 'buttons'),
                 }}
               >
                 <span

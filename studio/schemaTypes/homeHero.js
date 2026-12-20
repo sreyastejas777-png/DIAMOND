@@ -1,4 +1,5 @@
 import HomeHeroPreview from '../components/HomeHeroPreview'
+import ColorPaletteInput from '../components/ColorPaletteInput'
 
 export default {
   name: 'homeHero',
@@ -215,9 +216,9 @@ export default {
     },
     {
       name: 'eyebrowColor',
-      title: 'Eyebrow Text Color (Hex, e.g. #666666 or #FFFFFF)',
+      title: 'Eyebrow Text Color',
       type: 'string',
-      description: 'Leave blank to use default theme color.',
+      components: { input: ColorPaletteInput },
       group: 'content',
     },
     {
@@ -252,9 +253,9 @@ export default {
     },
     {
       name: 'headingColor',
-      title: 'Heading Line 1 Color (Hex, e.g. #1C1C1C or #FFFFFF)',
+      title: 'Heading Line 1 Color',
       type: 'string',
-      description: 'Leave blank to use default theme color.',
+      components: { input: ColorPaletteInput },
       group: 'content',
     },
     {
@@ -289,9 +290,9 @@ export default {
     },
     {
       name: 'highlightColor',
-      title: 'Highlighted Word Color (Hex, e.g. #E09F3E)',
+      title: 'Highlighted Word Color',
       type: 'string',
-      description: 'Leave blank to use default gold gradient.',
+      components: { input: ColorPaletteInput },
       group: 'content',
     },
     {
@@ -326,9 +327,9 @@ export default {
     },
     {
       name: 'headingLine2Color',
-      title: 'Heading Line 2 Color (Hex, e.g. #1C1C1C or #FFFFFF)',
+      title: 'Heading Line 2 Color',
       type: 'string',
-      description: 'Optional override for Line 2 (defaults to Heading Line 1 Color).',
+      components: { input: ColorPaletteInput },
       group: 'content',
     },
     {
@@ -363,9 +364,9 @@ export default {
     },
     {
       name: 'descriptionColor',
-      title: 'Description Text Color (Hex, e.g. #333333 or #F5F5F5)',
+      title: 'Description Text Color',
       type: 'string',
-      description: 'Leave blank to use default theme color.',
+      components: { input: ColorPaletteInput },
       group: 'content',
     },
     {
