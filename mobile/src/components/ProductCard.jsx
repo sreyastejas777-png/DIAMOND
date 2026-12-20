@@ -19,6 +19,8 @@ export default function ProductCard({ product, index = 0 }) {
         <img
           src={product.image}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-primary/70 via-transparent to-transparent" />

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaFileDownload, FaCheck } from 'react-icons/fa';
 import { downloadApplicationsPdf } from '../utils/generateApplicationsPdf';
@@ -42,7 +43,7 @@ export default function ApplicationsDownloadModal({ isOpen, onClose, application
     onClose();
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -198,6 +199,7 @@ export default function ApplicationsDownloadModal({ isOpen, onClose, application
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
