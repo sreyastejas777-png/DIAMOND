@@ -5,6 +5,12 @@ const FONT_FAMILY_MAP = {
   display: '"Playfair Display", Georgia, serif',
   sans: '"Roboto", "Inter", system-ui, sans-serif',
   condensed: '"Roboto Condensed", system-ui, sans-serif',
+  cinzel: '"Cinzel", Georgia, serif',
+  montserrat: '"Montserrat", system-ui, sans-serif',
+  oswald: '"Oswald", system-ui, sans-serif',
+  poppins: '"Poppins", system-ui, sans-serif',
+  lora: '"Lora", Georgia, serif',
+  spaceGrotesk: '"Space Grotesk", system-ui, sans-serif',
 };
 
 // Matches Tailwind xl (1280-1535px) sizes in src/pages/Home.jsx
@@ -31,7 +37,8 @@ export default function HomeHeroPreview() {
   const dragRef = useRef(null);
 
   const images = Array.isArray(doc.images) ? doc.images : [];
-  const currentRef = images[activeIdx]?.asset?._ref || images[0]?.asset?._ref;
+  const activeSlide = images[activeIdx] || images[0] || {};
+  const currentRef = activeSlide?.asset?._ref;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -203,7 +210,7 @@ export default function HomeHeroPreview() {
   return (
     <div style={{ border: '1px solid #d4d4d8', borderRadius: 12, overflow: 'hidden', background: '#faf8f5' }}>
       <style>
-        {`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Roboto+Condensed:wght@600;700&family=Roboto:wght@400;500;700&display=swap');`}
+        {`@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:wght@400;600;700&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto+Condensed:wght@600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');`}
       </style>
 
       <div
@@ -395,10 +402,10 @@ export default function HomeHeroPreview() {
                     fontWeight: 600,
                     textTransform: 'uppercase',
                     whiteSpace: 'nowrap',
-                    color: doc.eyebrowColor || 'rgba(28,28,28,0.5)',
+                    color: activeSlide.eyebrowColor || doc.eyebrowColor || 'rgba(28,28,28,0.5)',
                   }}
                 >
-                  {doc.eyebrow || 'Industrial Food Dehydration'}
+                  {activeSlide.eyebrow || doc.eyebrow || 'Industrial Food Dehydration'}
                 </p>
               </div>
 
@@ -412,7 +419,7 @@ export default function HomeHeroPreview() {
                   lineHeight: 1.06,
                   letterSpacing: '-0.01em',
                   textTransform: 'uppercase',
-                  color: doc.headingColor || '#1C1C1C',
+                  color: activeSlide.headingColor || doc.headingColor || '#1C1C1C',
                 }}
               >
                 <span
@@ -425,9 +432,9 @@ export default function HomeHeroPreview() {
                     ...draggableHoverStyle(dragState?.key === 'line1'),
                   }}
                 >
-                  {doc.headingLine1 ?? 'PRESERVE'}
+                  {activeSlide.headingLine1 || doc.headingLine1 || 'PRESERVE'}
                 </span>{' '}
-                {(doc.headingHighlight ?? 'MORE.') && (
+                {(activeSlide.headingHighlight || doc.headingHighlight || 'MORE.') && (
                   <span
                     onPointerDown={startDrag('highlight', 'highlightOffsetX', 'highlightOffsetY')}
                     title="Drag to move Highlighted Word"
@@ -436,8 +443,8 @@ export default function HomeHeroPreview() {
                       fontSize: doc.highlightSize ? `${doc.highlightSize}px` : undefined,
                       transform: `translate(${highlightPos.x}px, ${highlightPos.y}px)`,
                       ...draggableHoverStyle(dragState?.key === 'highlight'),
-                      ...(doc.highlightColor
-                        ? { color: doc.highlightColor }
+                      ...((activeSlide.highlightColor || doc.highlightColor)
+                        ? { color: activeSlide.highlightColor || doc.highlightColor }
                         : {
                             backgroundImage: 'linear-gradient(to right, #C48E28, #E09F3E)',
                             WebkitBackgroundClip: 'text',
@@ -446,22 +453,22 @@ export default function HomeHeroPreview() {
                           }),
                     }}
                   >
-                    {doc.headingHighlight ?? 'MORE.'}
+                    {activeSlide.headingHighlight || doc.headingHighlight || 'MORE.'}
                   </span>
                 )}
-                {(doc.headingLine2 ?? 'WASTE LESS.') && (
+                {(activeSlide.headingLine2 || doc.headingLine2 || 'WASTE LESS.') && (
                   <span
                     onPointerDown={startDrag('line2', 'headingLine2OffsetX', 'headingLine2OffsetY')}
                     title="Drag to move Heading Line 2"
                     style={{
                       display: 'block',
                       fontSize: doc.headingLine2Size ? `${doc.headingLine2Size}px` : undefined,
-                      color: doc.headingLine2Color || doc.headingColor || '#1C1C1C',
+                      color: activeSlide.headingLine2Color || doc.headingLine2Color || activeSlide.headingColor || doc.headingColor || '#1C1C1C',
                       transform: `translate(${line2Pos.x}px, ${line2Pos.y}px)`,
                       ...draggableHoverStyle(dragState?.key === 'line2'),
                     }}
                   >
-                    {doc.headingLine2 ?? 'WASTE LESS.'}
+                    {activeSlide.headingLine2 || doc.headingLine2 || 'WASTE LESS.'}
                   </span>
                 )}
               </h1>
@@ -477,12 +484,12 @@ export default function HomeHeroPreview() {
                   fontSize: `${doc.descriptionSize || 18}px`,
                   lineHeight: 1.65,
                   fontWeight: 400,
-                  color: doc.descriptionColor || 'rgba(28,28,28,0.75)',
+                  color: activeSlide.descriptionColor || doc.descriptionColor || 'rgba(28,28,28,0.75)',
                   transform: `translate(${descPos.x}px, ${descPos.y}px)`,
                   ...draggableHoverStyle(dragState?.key === 'desc'),
                 }}
               >
-                {doc.description ||
+                {activeSlide.description || doc.description ||
                   'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.'}
               </p>
 
@@ -513,7 +520,7 @@ export default function HomeHeroPreview() {
                     gap: '8px',
                   }}
                 >
-                  → {doc.primaryButtonText || 'Get a Quote'}
+                  → {activeSlide.primaryButtonText || doc.primaryButtonText || 'Get a Quote'}
                 </span>
                 <span
                   style={{
@@ -526,7 +533,7 @@ export default function HomeHeroPreview() {
                     borderRadius: '9999px',
                   }}
                 >
-                  {doc.secondaryButtonText || 'Explore Innova Tech'}
+                  {activeSlide.secondaryButtonText || doc.secondaryButtonText || 'Explore Innova Tech'}
                 </span>
               </div>
             </div>

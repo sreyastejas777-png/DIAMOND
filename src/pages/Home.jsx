@@ -73,10 +73,48 @@ function getHeroVariants(style) {
   }
 }
 
-const FONT_CLASS_MAP = {
-  display: 'font-display',
-  sans: 'font-sans',
-  condensed: 'font-condensed',
+const TEXT_TRANSITION_STYLES = ['fadeUp', 'blurFade', 'slideIn', 'crossfade'];
+
+function getTextVariants(style) {
+  switch (style) {
+    case 'blurFade':
+      return {
+        initial: { opacity: 0, filter: 'blur(8px)', y: 8 },
+        animate: { opacity: 1, filter: 'blur(0px)', y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+        exit: { opacity: 0, filter: 'blur(6px)', y: -6, transition: { duration: 0.35, ease: 'easeIn' } },
+      };
+    case 'slideIn':
+      return {
+        initial: { opacity: 0, x: -24 },
+        animate: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+        exit: { opacity: 0, x: 18, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+      };
+    case 'crossfade':
+      return {
+        initial: { opacity: 0 },
+        animate: { opacity: 1, transition: { duration: 0.6, ease: 'easeInOut' } },
+        exit: { opacity: 0, transition: { duration: 0.35, ease: 'easeInOut' } },
+      };
+    case 'fadeUp':
+    default:
+      return {
+        initial: { opacity: 0, y: 20 },
+        animate: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+        exit: { opacity: 0, y: -14, transition: { duration: 0.35, ease: 'easeIn' } },
+      };
+  }
+}
+
+const FONT_FAMILY_MAP = {
+  display: '"Playfair Display", Georgia, serif',
+  sans: '"Roboto", "Inter", system-ui, sans-serif',
+  condensed: '"Roboto Condensed", system-ui, sans-serif',
+  cinzel: '"Cinzel", Georgia, serif',
+  montserrat: '"Montserrat", system-ui, sans-serif',
+  oswald: '"Oswald", system-ui, sans-serif',
+  poppins: '"Poppins", system-ui, sans-serif',
+  lora: '"Lora", Georgia, serif',
+  spaceGrotesk: '"Space Grotesk", system-ui, sans-serif',
 };
 
 const HEADING_SIZE_MAP = {
@@ -97,10 +135,11 @@ const IMAGE_OBJECT_POSITION_MAP = {
 export default function Home() {
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
-  const [heroImages, setHeroImages] = useState([mfImg]);
+  const [heroSlides, setHeroSlides] = useState([{ url: mfImg }]);
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
   const [heroTransitionStyle, setHeroTransitionStyle] = useState('auto');
+  const [textTransitionStyle, setTextTransitionStyle] = useState('auto');
   const [heroConfig, setHeroConfig] = useState({
     imagePosition: 'bottom',
     imageOffsetY: 5,
@@ -150,6 +189,7 @@ export default function Home() {
         const query = `*[_type == "homeHero"] | order(_updatedAt desc)[0] {
           transitionSeconds,
           transitionStyle,
+          textTransitionStyle,
           imagePosition,
           imageOffsetY,
           imageScale,
@@ -187,19 +227,33 @@ export default function Home() {
           descriptionOffsetY,
           buttonsOffsetX,
           buttonsOffsetY,
-          "images": images[]{ "url": asset->url }
+          "images": images[]{
+            "url": asset->url,
+            eyebrow,
+            headingLine1,
+            headingHighlight,
+            headingLine2,
+            description,
+            primaryButtonText,
+            secondaryButtonText,
+            eyebrowColor,
+            headingColor,
+            highlightColor,
+            headingLine2Color,
+            descriptionColor
+          }
         }`;
         const data = await client.fetch(query);
         if (!isMounted || !data) return;
 
-        const urls = (data.images || []).map((img) => img?.url).filter(Boolean);
-        if (urls.length > 0) {
+        const slides = (data.images || []).filter((img) => Boolean(img?.url));
+        if (slides.length > 0) {
           // Preload all Sanity images before switching to avoid flicker
-          urls.forEach((url) => {
+          slides.forEach((slide) => {
             const preload = new Image();
-            preload.src = url;
+            preload.src = slide.url;
           });
-          setHeroImages(urls);
+          setHeroSlides(slides);
           setActiveHeroIdx(0);
         }
         if (typeof data.transitionSeconds === 'number' && data.transitionSeconds >= 2) {
@@ -207,6 +261,9 @@ export default function Home() {
         }
         if (data.transitionStyle) {
           setHeroTransitionStyle(data.transitionStyle);
+        }
+        if (data.textTransitionStyle) {
+          setTextTransitionStyle(data.textTransitionStyle);
         }
         setHeroConfig((prev) => ({
           ...prev,
@@ -259,12 +316,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (heroImages.length <= 1) return undefined;
+    if (heroSlides.length <= 1) return undefined;
     const timer = setInterval(() => {
-      setActiveHeroIdx((prev) => (prev + 1) % heroImages.length);
+      setActiveHeroIdx((prev) => (prev + 1) % heroSlides.length);
     }, heroIntervalMs);
     return () => clearInterval(timer);
-  }, [heroImages, heroIntervalMs]);
+  }, [heroSlides, heroIntervalMs]);
 
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
@@ -344,8 +401,8 @@ export default function Home() {
               >
                 <AnimatePresence initial={false} mode="sync">
                   <motion.img
-                    key={`${heroImages[activeHeroIdx] || mfImg}-${activeHeroIdx}`}
-                    src={heroImages[activeHeroIdx] || mfImg}
+                    key={`${heroSlides[activeHeroIdx]?.url || mfImg}-${activeHeroIdx}`}
+                    src={heroSlides[activeHeroIdx]?.url || mfImg}
                     alt=""
                     variants={variants}
                     initial="initial"
@@ -425,136 +482,179 @@ export default function Home() {
           }`}
         >
           {/* Text content column */}
-          <motion.div
-            style={{ y: heroTextY }}
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className={`flex flex-col justify-center w-[45%] xl:w-[42%] py-8 z-10 ${
-              heroConfig.contentPlacement === 'center'
-                ? 'items-center text-center px-8'
-                : heroConfig.contentPlacement === 'right'
-                  ? 'items-start text-left pr-6 xl:pr-14 2xl:pr-20'
-                  : 'items-start text-left pl-6 xl:pl-14 2xl:pl-20'
-            } ${
-              heroConfig.textBackdrop === 'softLight'
-                ? 'rounded-3xl bg-white/65 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/40'
-                : heroConfig.textBackdrop === 'softDark'
-                  ? 'rounded-3xl bg-black/55 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/10'
-                  : ''
-            }`}
-          >
-            {/* Eyebrow */}
-            <div
-              className="flex items-center gap-4 mb-7"
-              style={
-                heroConfig.eyebrowOffsetX || heroConfig.eyebrowOffsetY
-                  ? { transform: `translate(${heroConfig.eyebrowOffsetX}px, ${heroConfig.eyebrowOffsetY}px)` }
-                  : undefined
-              }
-            >
-              <div className="h-[2px] w-10 bg-accent/80" />
-              <p
-                style={{
-                  ...(heroConfig.eyebrowColor ? { color: heroConfig.eyebrowColor } : {}),
-                  ...(heroConfig.eyebrowSize ? { fontSize: `${heroConfig.eyebrowSize}px` } : {}),
-                }}
-                className={`text-[11px] xl:text-xs tracking-[0.22em] font-semibold uppercase whitespace-nowrap font-condensed ${
-                  heroConfig.eyebrowColor ? '' : 'text-primary/50 dark:text-paper/50'
+          {(() => {
+            const slide = heroSlides[activeHeroIdx] || {};
+            const activeEyebrow = slide.eyebrow || heroConfig.eyebrow;
+            const activeLine1 = slide.headingLine1 || heroConfig.headingLine1;
+            const activeHighlight = slide.headingHighlight || heroConfig.headingHighlight;
+            const activeLine2 = slide.headingLine2 || heroConfig.headingLine2;
+            const activeDesc = slide.description || heroConfig.description;
+            const activePrimaryBtn = slide.primaryButtonText || heroConfig.primaryButtonText;
+            const activeSecondaryBtn = slide.secondaryButtonText || heroConfig.secondaryButtonText;
+
+            const activeEyebrowColor = slide.eyebrowColor || heroConfig.eyebrowColor;
+            const activeHeadingColor = slide.headingColor || heroConfig.headingColor;
+            const activeHighlightColor = slide.highlightColor || heroConfig.highlightColor;
+            const activeLine2Color = slide.headingLine2Color || heroConfig.headingLine2Color;
+            const activeDescColor = slide.descriptionColor || heroConfig.descriptionColor;
+
+            const textKey = `${activeEyebrow}|${activeLine1}|${activeHighlight}|${activeLine2}|${activeDesc}|${activePrimaryBtn}|${activeSecondaryBtn}`;
+            const currentTextStyle =
+              textTransitionStyle === 'auto'
+                ? TEXT_TRANSITION_STYLES[activeHeroIdx % TEXT_TRANSITION_STYLES.length]
+                : textTransitionStyle;
+            const textVariants = getTextVariants(currentTextStyle);
+
+            return (
+              <motion.div
+                style={{ y: heroTextY }}
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className={`flex flex-col justify-center w-[45%] xl:w-[42%] py-8 z-10 ${
+                  heroConfig.contentPlacement === 'center'
+                    ? 'items-center text-center px-8'
+                    : heroConfig.contentPlacement === 'right'
+                      ? 'items-start text-left pr-6 xl:pr-14 2xl:pr-20'
+                      : 'items-start text-left pl-6 xl:pl-14 2xl:pl-20'
+                } ${
+                  heroConfig.textBackdrop === 'softLight'
+                    ? 'rounded-3xl bg-white/65 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/40'
+                    : heroConfig.textBackdrop === 'softDark'
+                      ? 'rounded-3xl bg-black/55 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/10'
+                      : ''
                 }`}
               >
-                {heroConfig.eyebrow}
-              </p>
-            </div>
+                <AnimatePresence initial={false} mode="wait">
+                  <motion.div
+                    key={textKey}
+                    variants={textVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className={`flex flex-col ${
+                      heroConfig.contentPlacement === 'center' ? 'items-center' : 'items-start'
+                    }`}
+                  >
+                    {/* Eyebrow */}
+                    <div
+                      className="flex items-center gap-4 mb-7"
+                      style={
+                        heroConfig.eyebrowOffsetX || heroConfig.eyebrowOffsetY
+                          ? { transform: `translate(${heroConfig.eyebrowOffsetX}px, ${heroConfig.eyebrowOffsetY}px)` }
+                          : undefined
+                      }
+                    >
+                      <div className="h-[2px] w-10 bg-accent/80" />
+                      <p
+                        style={{
+                          ...(activeEyebrowColor ? { color: activeEyebrowColor } : {}),
+                          ...(heroConfig.eyebrowSize ? { fontSize: `${heroConfig.eyebrowSize}px` } : {}),
+                        }}
+                        className={`text-[11px] xl:text-xs tracking-[0.22em] font-semibold uppercase whitespace-nowrap font-condensed ${
+                          activeEyebrowColor ? '' : 'text-primary/50 dark:text-paper/50'
+                        }`}
+                      >
+                        {activeEyebrow}
+                      </p>
+                    </div>
 
-            {/* Heading */}
-            <h1
-              style={heroConfig.headingColor ? { color: heroConfig.headingColor } : undefined}
-              className={`${FONT_CLASS_MAP[heroConfig.headingFont] || 'font-display'} ${
-                HEADING_SIZE_MAP[heroConfig.headingSize] || HEADING_SIZE_MAP.lg
-              } font-bold leading-[1.06] tracking-[-0.01em] mb-6 uppercase ${
-                heroConfig.headingColor ? '' : 'text-primary dark:text-paper'
-              }`}
-            >
-              <span
-                className="inline-block"
-                style={{
-                  ...(heroConfig.headingLine1Size ? { fontSize: `${heroConfig.headingLine1Size}px` } : {}),
-                  ...(heroConfig.headingLine1OffsetX || heroConfig.headingLine1OffsetY
-                    ? { transform: `translate(${heroConfig.headingLine1OffsetX}px, ${heroConfig.headingLine1OffsetY}px)` }
-                    : {}),
-                }}
-              >
-                {heroConfig.headingLine1}
-              </span>{' '}
-              {heroConfig.headingHighlight && (
-                <span
-                  style={{
-                    ...(heroConfig.highlightColor ? { color: heroConfig.highlightColor } : {}),
-                    ...(heroConfig.highlightSize ? { fontSize: `${heroConfig.highlightSize}px` } : {}),
-                    ...(heroConfig.highlightOffsetX || heroConfig.highlightOffsetY
-                      ? { transform: `translate(${heroConfig.highlightOffsetX}px, ${heroConfig.highlightOffsetY}px)` }
-                      : {}),
-                  }}
-                  className={`inline-block ${
-                    heroConfig.highlightColor
-                      ? ''
-                      : 'bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent'
-                  }`}
-                >
-                  {heroConfig.headingHighlight}
-                </span>
-              )}
-              {heroConfig.headingLine2 && (
-                <span
-                  className="block"
-                  style={{
-                    ...(heroConfig.headingLine2Color ? { color: heroConfig.headingLine2Color } : {}),
-                    ...(heroConfig.headingLine2Size ? { fontSize: `${heroConfig.headingLine2Size}px` } : {}),
-                    ...(heroConfig.headingLine2OffsetX || heroConfig.headingLine2OffsetY
-                      ? { transform: `translate(${heroConfig.headingLine2OffsetX}px, ${heroConfig.headingLine2OffsetY}px)` }
-                      : {}),
-                  }}
-                >
-                  {heroConfig.headingLine2}
-                </span>
-              )}
-            </h1>
+                    {/* Heading */}
+                    <h1
+                      style={{
+                        fontFamily: FONT_FAMILY_MAP[heroConfig.headingFont] || FONT_FAMILY_MAP.display,
+                        ...(activeHeadingColor ? { color: activeHeadingColor } : {}),
+                      }}
+                      className={`${
+                        HEADING_SIZE_MAP[heroConfig.headingSize] || HEADING_SIZE_MAP.lg
+                      } font-bold leading-[1.06] tracking-[-0.01em] mb-6 uppercase ${
+                        activeHeadingColor ? '' : 'text-primary dark:text-paper'
+                      }`}
+                    >
+                      <span
+                        className="inline-block"
+                        style={{
+                          ...(heroConfig.headingLine1Size ? { fontSize: `${heroConfig.headingLine1Size}px` } : {}),
+                          ...(heroConfig.headingLine1OffsetX || heroConfig.headingLine1OffsetY
+                            ? { transform: `translate(${heroConfig.headingLine1OffsetX}px, ${heroConfig.headingLine1OffsetY}px)` }
+                            : {}),
+                        }}
+                      >
+                        {activeLine1}
+                      </span>{' '}
+                      {activeHighlight && (
+                        <span
+                          style={{
+                            ...(activeHighlightColor ? { color: activeHighlightColor } : {}),
+                            ...(heroConfig.highlightSize ? { fontSize: `${heroConfig.highlightSize}px` } : {}),
+                            ...(heroConfig.highlightOffsetX || heroConfig.highlightOffsetY
+                              ? { transform: `translate(${heroConfig.highlightOffsetX}px, ${heroConfig.highlightOffsetY}px)` }
+                              : {}),
+                          }}
+                          className={`inline-block ${
+                            activeHighlightColor
+                              ? ''
+                              : 'bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent'
+                          }`}
+                        >
+                          {activeHighlight}
+                        </span>
+                      )}
+                      {activeLine2 && (
+                        <span
+                          className="block"
+                          style={{
+                            ...(activeLine2Color ? { color: activeLine2Color } : {}),
+                            ...(heroConfig.headingLine2Size ? { fontSize: `${heroConfig.headingLine2Size}px` } : {}),
+                            ...(heroConfig.headingLine2OffsetX || heroConfig.headingLine2OffsetY
+                              ? { transform: `translate(${heroConfig.headingLine2OffsetX}px, ${heroConfig.headingLine2OffsetY}px)` }
+                              : {}),
+                          }}
+                        >
+                          {activeLine2}
+                        </span>
+                      )}
+                    </h1>
 
-            {/* Description */}
-            <p
-              style={{
-                ...(heroConfig.descriptionColor ? { color: heroConfig.descriptionColor } : {}),
-                ...(heroConfig.descriptionSize ? { fontSize: `${heroConfig.descriptionSize}px` } : {}),
-                ...(heroConfig.descriptionOffsetX || heroConfig.descriptionOffsetY
-                  ? { transform: `translate(${heroConfig.descriptionOffsetX}px, ${heroConfig.descriptionOffsetY}px)` }
-                  : {}),
-              }}
-              className={`${FONT_CLASS_MAP[heroConfig.bodyFont] || 'font-sans'} max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] leading-[1.65] mb-10 font-normal ${
-                heroConfig.descriptionColor ? '' : 'text-primary/75 dark:text-paper/75'
-              }`}
-            >
-              {heroConfig.description}
-            </p>
+                    {/* Description */}
+                    <p
+                      style={{
+                        fontFamily: FONT_FAMILY_MAP[heroConfig.bodyFont] || FONT_FAMILY_MAP.sans,
+                        ...(activeDescColor ? { color: activeDescColor } : {}),
+                        ...(heroConfig.descriptionSize ? { fontSize: `${heroConfig.descriptionSize}px` } : {}),
+                        ...(heroConfig.descriptionOffsetX || heroConfig.descriptionOffsetY
+                          ? { transform: `translate(${heroConfig.descriptionOffsetX}px, ${heroConfig.descriptionOffsetY}px)` }
+                          : {}),
+                      }}
+                      className={`max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] leading-[1.65] mb-10 font-normal ${
+                        activeDescColor ? '' : 'text-primary/75 dark:text-paper/75'
+                      }`}
+                    >
+                      {activeDesc}
+                    </p>
 
-            {/* CTAs */}
-            <div
-              className="flex flex-wrap items-center gap-4"
-              style={
-                heroConfig.buttonsOffsetX || heroConfig.buttonsOffsetY
-                  ? { transform: `translate(${heroConfig.buttonsOffsetX}px, ${heroConfig.buttonsOffsetY}px)` }
-                  : undefined
-              }
-            >
-              <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
-                {heroConfig.primaryButtonText}
-              </Button>
-              <Button as={Link} to="/products" variant="outline">
-                {heroConfig.secondaryButtonText}
-              </Button>
-            </div>
-          </motion.div>
+                    {/* CTAs */}
+                    <div
+                      className="flex flex-wrap items-center gap-4"
+                      style={
+                        heroConfig.buttonsOffsetX || heroConfig.buttonsOffsetY
+                          ? { transform: `translate(${heroConfig.buttonsOffsetX}px, ${heroConfig.buttonsOffsetY}px)` }
+                          : undefined
+                      }
+                    >
+                      <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
+                        {activePrimaryBtn}
+                      </Button>
+                      <Button as={Link} to="/products" variant="outline">
+                        {activeSecondaryBtn}
+                      </Button>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            );
+          })()}
 
         </div>
 
