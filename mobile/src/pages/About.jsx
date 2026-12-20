@@ -359,7 +359,7 @@ export default function About() {
               return (
                 <motion.div
                   key={member._id || idx}
-                  className="p-5 rounded-2xl bg-surface border border-border shadow-soft flex items-start gap-4"
+                  className="p-5 rounded-2xl bg-surface border border-border shadow-soft flex items-center gap-5"
                   initial={fadeUp.initial}
                   whileInView={fadeUp.whileInView}
                   viewport={fadeUp.viewport}
@@ -367,16 +367,16 @@ export default function About() {
                 >
                   {member.photo ? (
                     <img
-                      src={urlFor(member.photo).width(200).height(200).fit('crop').url()}
+                      src={urlFor(member.photo).width(260).height(320).fit('crop').url()}
                       alt={member.name}
-                      className="w-16 h-16 rounded-2xl object-cover border border-border shrink-0 shadow-sm"
+                      className="w-24 h-28 rounded-2xl object-cover object-top border border-accent/25 shrink-0 shadow-sm"
                     />
                   ) : (
                     <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 pl-1">
                     <h3 className="text-xl font-bold font-outfit text-primary-text mb-1">{member.name}</h3>
                     <span className="text-xs font-black uppercase tracking-wider text-accent block mb-2">
                       {member.role}
