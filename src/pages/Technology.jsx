@@ -445,8 +445,9 @@ export default function Technology() {
             start: 'top top',
             end: '+=350%',
             pin: true,
-            scrub: 1.2,
+            scrub: 0.7,
             anticipatePin: 1,
+            fastScrollEnd: true,
             onUpdate: (self) => {
               const p = self.progress;
               setIsScrolledToBottom(p >= 0.98);

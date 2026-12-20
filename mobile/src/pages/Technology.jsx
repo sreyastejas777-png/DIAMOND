@@ -119,9 +119,9 @@ export default function Technology() {
     camera.position.set(0, 2.4, 15); // Shifted up
     camera.lookAt(0, 1.9, 0);
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -356,7 +356,9 @@ export default function Technology() {
             start: 'top top',
             end: '+=700%',
             pin: true,
-            scrub: 2.5,
+            scrub: 0.75,
+            anticipatePin: 1,
+            fastScrollEnd: true,
           }
         });
 
@@ -570,45 +572,45 @@ export default function Technology() {
               <div className="relative w-full h-full max-w-lg mx-auto">
                   
                   {/* Phase 1 */}
-                  <div className="absolute bottom-0 left-0 stat-item stat-shell opacity-0 w-[47%] bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.12)]">
+                  <div className="absolute bottom-0 left-0 stat-item stat-shell opacity-0 w-[47%] bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.12)]">
                       <h4 className="text-accent font-black text-[clamp(13px,3.5vw,16px)] mb-2 uppercase tracking-wide">SS304 Armor</h4>
                       <p className="text-[clamp(11px,3vw,14px)] text-secondary-text leading-relaxed">Food-grade structural purity.</p>
                   </div>
-                  <div className="absolute bottom-0 right-0 stat-item stat-shell opacity-0 w-[47%] bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.12)]">
+                  <div className="absolute bottom-0 right-0 stat-item stat-shell opacity-0 w-[47%] bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.12)]">
                       <h4 className="text-accent font-black text-[clamp(13px,3.5vw,16px)] mb-2 uppercase tracking-wide">Hermetic Seal</h4>
                       <p className="text-[clamp(11px,3vw,14px)] text-secondary-text leading-relaxed">Zero contamination risk.</p>
                   </div>
                   
                   {/* Phase 2: 2 boxes total (Left HUD + Bottom) */}
-                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-foam opacity-0 w-[94%] max-w-sm bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,176,255,0.12)] flex flex-col items-center text-center">
+                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-foam opacity-0 w-[94%] max-w-sm bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-[clamp(0.75rem,3vw,1.25rem)] rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,176,255,0.12)] flex flex-col items-center text-center">
                       <h4 className="text-[#00b0ff] font-black text-[clamp(13px,3.5vw,16px)] mb-2 uppercase tracking-wide">99% Retention</h4>
                       <p className="text-[clamp(11px,3vw,14px)] text-secondary-text leading-relaxed">Max thermal energy efficiency.</p>
                   </div>
                   
                   {/* Phase 3: 3 boxes total (Left HUD + Right HUD + Bottom) */}
-                  <div className="absolute bottom-0 left-0 stat-item stat-trays opacity-0 w-[47%] bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)]">
+                  <div className="absolute bottom-0 left-0 stat-item stat-trays opacity-0 w-[47%] bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)]">
                       <h4 className="text-[#ff4e00] font-black text-[15px] mb-2 uppercase tracking-wide">Direct Heat</h4>
                       <p className="text-[13px] text-secondary-text leading-relaxed">Embedded electric elements.</p>
                   </div>
-                  <div className="absolute bottom-0 right-0 stat-item stat-trays opacity-0 w-[47%] bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)]">
+                  <div className="absolute bottom-0 right-0 stat-item stat-trays opacity-0 w-[47%] bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)]">
                       <h4 className="text-[#ff4e00] font-black text-[15px] mb-2 uppercase tracking-wide">SS304 Mesh</h4>
                       <p className="text-[13px] text-secondary-text leading-relaxed">Removable, easy-clean racks.</p>
                   </div>
                   
                   {/* Phase 4: 2 boxes total (Right HUD + Bottom) */}
-                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-thermal opacity-0 w-[94%] max-w-sm bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)] flex flex-col items-center text-center">
+                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-thermal opacity-0 w-[94%] max-w-sm bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,78,0,0.12)] flex flex-col items-center text-center">
                       <h4 className="text-[#ff4e00] font-black text-[15px] mb-2 uppercase tracking-wide">Uniform Heat</h4>
                       <p className="text-[13px] text-secondary-text leading-relaxed">Eliminates cold spots entirely.</p>
                   </div>
                   
                   {/* Phase 5: 2 boxes total (Left HUD + Bottom) */}
-                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-command opacity-0 w-[94%] max-w-sm bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,204,0,0.12)] flex flex-col items-center text-center">
+                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-command opacity-0 w-[94%] max-w-sm bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(255,204,0,0.12)] flex flex-col items-center text-center">
                       <h4 className="text-[#ffcc00] font-black text-[15px] mb-2 uppercase tracking-wide">PID Digital</h4>
                       <p className="text-[13px] text-secondary-text leading-relaxed">Smart micro-processor control.</p>
                   </div>
                   
                   {/* Phase 6: 2 boxes total (Centered HUD + Bottom) */}
-                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-roi opacity-0 w-[94%] max-w-sm bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(37,211,102,0.12)] flex flex-col items-center text-center">
+                  <div className="absolute inset-x-0 mx-auto bottom-0 stat-item stat-roi opacity-0 w-[94%] max-w-sm bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm p-5 rounded-3xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(37,211,102,0.12)] flex flex-col items-center text-center">
                       <h4 className="text-[#25D366] font-black text-[15px] mb-2 uppercase tracking-wide">Rapid ROI</h4>
                       <p className="text-[13px] text-secondary-text leading-relaxed">Faster drying means more profit.</p>
                   </div>
@@ -619,7 +621,7 @@ export default function Technology() {
           <div id="info-panel" className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[94%] max-w-sm z-20 flex flex-col items-center pointer-events-none">
               
               {/* The Static Info Box */}
-              <div className="relative w-full bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-xl border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.15)] rounded-3xl overflow-hidden max-w-sm pb-6">
+              <div className="relative w-full bg-white/88 dark:bg-[#1a1a1a]/88 backdrop-blur-sm border border-white/30 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.15)] rounded-3xl overflow-hidden max-w-sm pb-6">
                   
                   <div className="relative w-full h-[90px] flex justify-center mt-5">
                       
