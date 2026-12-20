@@ -122,6 +122,24 @@ export default function Home() {
     highlightColor: '',
     descriptionColor: '',
     eyebrowColor: '',
+    eyebrowSize: null,
+    eyebrowOffsetX: 0,
+    eyebrowOffsetY: 0,
+    headingLine1Size: null,
+    headingLine1OffsetX: 0,
+    headingLine1OffsetY: 0,
+    highlightSize: null,
+    highlightOffsetX: 0,
+    highlightOffsetY: 0,
+    headingLine2Color: '',
+    headingLine2Size: null,
+    headingLine2OffsetX: 0,
+    headingLine2OffsetY: 0,
+    descriptionSize: null,
+    descriptionOffsetX: 0,
+    descriptionOffsetY: 0,
+    buttonsOffsetX: 0,
+    buttonsOffsetY: 0,
   });
   const springConfig = { damping: 28, stiffness: 85, mass: 0.18, restDelta: 0.001 };
 
@@ -151,6 +169,24 @@ export default function Home() {
           highlightColor,
           descriptionColor,
           eyebrowColor,
+          eyebrowSize,
+          eyebrowOffsetX,
+          eyebrowOffsetY,
+          headingLine1Size,
+          headingLine1OffsetX,
+          headingLine1OffsetY,
+          highlightSize,
+          highlightOffsetX,
+          highlightOffsetY,
+          headingLine2Color,
+          headingLine2Size,
+          headingLine2OffsetX,
+          headingLine2OffsetY,
+          descriptionSize,
+          descriptionOffsetX,
+          descriptionOffsetY,
+          buttonsOffsetX,
+          buttonsOffsetY,
           "images": images[]{ "url": asset->url }
         }`;
         const data = await client.fetch(query);
@@ -193,6 +229,24 @@ export default function Home() {
           highlightColor: data.highlightColor || '',
           descriptionColor: data.descriptionColor || '',
           eyebrowColor: data.eyebrowColor || '',
+          eyebrowSize: typeof data.eyebrowSize === 'number' ? data.eyebrowSize : null,
+          eyebrowOffsetX: typeof data.eyebrowOffsetX === 'number' ? data.eyebrowOffsetX : 0,
+          eyebrowOffsetY: typeof data.eyebrowOffsetY === 'number' ? data.eyebrowOffsetY : 0,
+          headingLine1Size: typeof data.headingLine1Size === 'number' ? data.headingLine1Size : null,
+          headingLine1OffsetX: typeof data.headingLine1OffsetX === 'number' ? data.headingLine1OffsetX : 0,
+          headingLine1OffsetY: typeof data.headingLine1OffsetY === 'number' ? data.headingLine1OffsetY : 0,
+          highlightSize: typeof data.highlightSize === 'number' ? data.highlightSize : null,
+          highlightOffsetX: typeof data.highlightOffsetX === 'number' ? data.highlightOffsetX : 0,
+          highlightOffsetY: typeof data.highlightOffsetY === 'number' ? data.highlightOffsetY : 0,
+          headingLine2Color: data.headingLine2Color || '',
+          headingLine2Size: typeof data.headingLine2Size === 'number' ? data.headingLine2Size : null,
+          headingLine2OffsetX: typeof data.headingLine2OffsetX === 'number' ? data.headingLine2OffsetX : 0,
+          headingLine2OffsetY: typeof data.headingLine2OffsetY === 'number' ? data.headingLine2OffsetY : 0,
+          descriptionSize: typeof data.descriptionSize === 'number' ? data.descriptionSize : null,
+          descriptionOffsetX: typeof data.descriptionOffsetX === 'number' ? data.descriptionOffsetX : 0,
+          descriptionOffsetY: typeof data.descriptionOffsetY === 'number' ? data.descriptionOffsetY : 0,
+          buttonsOffsetX: typeof data.buttonsOffsetX === 'number' ? data.buttonsOffsetX : 0,
+          buttonsOffsetY: typeof data.buttonsOffsetY === 'number' ? data.buttonsOffsetY : 0,
         }));
       } catch (error) {
         console.error('Error fetching home hero images from Sanity:', error);
@@ -392,10 +446,20 @@ export default function Home() {
             }`}
           >
             {/* Eyebrow */}
-            <div className="flex items-center gap-4 mb-7">
+            <div
+              className="flex items-center gap-4 mb-7"
+              style={
+                heroConfig.eyebrowOffsetX || heroConfig.eyebrowOffsetY
+                  ? { transform: `translate(${heroConfig.eyebrowOffsetX}px, ${heroConfig.eyebrowOffsetY}px)` }
+                  : undefined
+              }
+            >
               <div className="h-[2px] w-10 bg-accent/80" />
               <p
-                style={heroConfig.eyebrowColor ? { color: heroConfig.eyebrowColor } : undefined}
+                style={{
+                  ...(heroConfig.eyebrowColor ? { color: heroConfig.eyebrowColor } : {}),
+                  ...(heroConfig.eyebrowSize ? { fontSize: `${heroConfig.eyebrowSize}px` } : {}),
+                }}
                 className={`text-[11px] xl:text-xs tracking-[0.22em] font-semibold uppercase whitespace-nowrap font-condensed ${
                   heroConfig.eyebrowColor ? '' : 'text-primary/50 dark:text-paper/50'
                 }`}
@@ -413,30 +477,60 @@ export default function Home() {
                 heroConfig.headingColor ? '' : 'text-primary dark:text-paper'
               }`}
             >
-              {heroConfig.headingLine1}{' '}
+              <span
+                className="inline-block"
+                style={{
+                  ...(heroConfig.headingLine1Size ? { fontSize: `${heroConfig.headingLine1Size}px` } : {}),
+                  ...(heroConfig.headingLine1OffsetX || heroConfig.headingLine1OffsetY
+                    ? { transform: `translate(${heroConfig.headingLine1OffsetX}px, ${heroConfig.headingLine1OffsetY}px)` }
+                    : {}),
+                }}
+              >
+                {heroConfig.headingLine1}
+              </span>{' '}
               {heroConfig.headingHighlight && (
                 <span
-                  style={heroConfig.highlightColor ? { color: heroConfig.highlightColor } : undefined}
-                  className={
+                  style={{
+                    ...(heroConfig.highlightColor ? { color: heroConfig.highlightColor } : {}),
+                    ...(heroConfig.highlightSize ? { fontSize: `${heroConfig.highlightSize}px` } : {}),
+                    ...(heroConfig.highlightOffsetX || heroConfig.highlightOffsetY
+                      ? { transform: `translate(${heroConfig.highlightOffsetX}px, ${heroConfig.highlightOffsetY}px)` }
+                      : {}),
+                  }}
+                  className={`inline-block ${
                     heroConfig.highlightColor
                       ? ''
                       : 'bg-gradient-to-r from-[#C48E28] to-[#E09F3E] bg-clip-text text-transparent'
-                  }
+                  }`}
                 >
                   {heroConfig.headingHighlight}
                 </span>
               )}
               {heroConfig.headingLine2 && (
-                <>
-                  <br />
+                <span
+                  className="block"
+                  style={{
+                    ...(heroConfig.headingLine2Color ? { color: heroConfig.headingLine2Color } : {}),
+                    ...(heroConfig.headingLine2Size ? { fontSize: `${heroConfig.headingLine2Size}px` } : {}),
+                    ...(heroConfig.headingLine2OffsetX || heroConfig.headingLine2OffsetY
+                      ? { transform: `translate(${heroConfig.headingLine2OffsetX}px, ${heroConfig.headingLine2OffsetY}px)` }
+                      : {}),
+                  }}
+                >
                   {heroConfig.headingLine2}
-                </>
+                </span>
               )}
             </h1>
 
             {/* Description */}
             <p
-              style={heroConfig.descriptionColor ? { color: heroConfig.descriptionColor } : undefined}
+              style={{
+                ...(heroConfig.descriptionColor ? { color: heroConfig.descriptionColor } : {}),
+                ...(heroConfig.descriptionSize ? { fontSize: `${heroConfig.descriptionSize}px` } : {}),
+                ...(heroConfig.descriptionOffsetX || heroConfig.descriptionOffsetY
+                  ? { transform: `translate(${heroConfig.descriptionOffsetX}px, ${heroConfig.descriptionOffsetY}px)` }
+                  : {}),
+              }}
               className={`${FONT_CLASS_MAP[heroConfig.bodyFont] || 'font-sans'} max-w-[450px] xl:max-w-[500px] text-[16px] xl:text-[18px] leading-[1.65] mb-10 font-normal ${
                 heroConfig.descriptionColor ? '' : 'text-primary/75 dark:text-paper/75'
               }`}
@@ -445,7 +539,14 @@ export default function Home() {
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4">
+            <div
+              className="flex flex-wrap items-center gap-4"
+              style={
+                heroConfig.buttonsOffsetX || heroConfig.buttonsOffsetY
+                  ? { transform: `translate(${heroConfig.buttonsOffsetX}px, ${heroConfig.buttonsOffsetY}px)` }
+                  : undefined
+              }
+            >
               <Button as={Link} to="/quote" variant="accent" icon={FaArrowRight}>
                 {heroConfig.primaryButtonText}
               </Button>
