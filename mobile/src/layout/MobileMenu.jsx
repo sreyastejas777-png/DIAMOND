@@ -1,12 +1,41 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Info, Cpu, Layers, Phone, FileText, Home, ShoppingBag, Image as ImageIcon, Trophy, ChevronDown, Compass, Target, Users, Building2 } from 'lucide-react';
+import { Info, Cpu, Layers, Phone, Home, ShoppingBag, Image as ImageIcon, Trophy, ChevronDown, Compass, Target, Users, Building2, Sparkles } from 'lucide-react';
+import { client } from '../sanityClient';
 
 export default function MobileMenu({ isOpen, onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const [productsOpen, setProductsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [currentSystems, setCurrentSystems] = useState([]);
+  const [upcomingReleases, setUpcomingReleases] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchProducts = async () => {
+      try {
+        const query = `*[_type == "product"] | order(_createdAt asc) {
+          _id,
+          name,
+          slug,
+          status,
+          badge
+        }`;
+        const data = await client.fetch(query);
+        if (!isMounted || !Array.isArray(data)) return;
+        setCurrentSystems(data.filter((item) => !item.status || item.status === 'current'));
+        setUpcomingReleases(data.filter((item) => item.status === 'upcoming'));
+      } catch (error) {
+        console.error('Error fetching mobile menu products from Sanity:', error);
+      }
+    };
+    fetchProducts();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleNavigate = (path) => {
     if (location.pathname + location.hash === path) {
@@ -80,7 +109,70 @@ export default function MobileMenu({ isOpen, onClose }) {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.05 + 0.1 }}
                   >
-                    {item.path === '/about' ? (
+                    {item.path === '/products' ? (
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <button
+                            onClick={() => handleNavigate(item.path)}
+                            className={`flex items-center flex-1 text-left space-x-4 p-3.5 rounded-xl transition-all ${
+                              isActive
+                                ? 'bg-accent/10 text-accent font-semibold border border-accent/20'
+                                : 'text-primary-text hover:bg-black/5'
+                            }`}
+                          >
+                            <Icon size={20} className={isActive ? 'text-accent' : 'text-secondary-text'} />
+                            <span className="text-sm">{item.name}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProductsOpen(!productsOpen)}
+                            aria-label="Toggle Products Submenu"
+                            className="p-2.5 text-secondary-text hover:text-accent transition-colors"
+                          >
+                            <ChevronDown size={18} className={`transition-transform duration-300 ${productsOpen ? 'rotate-180 text-accent' : ''}`} />
+                          </button>
+                        </div>
+                        {productsOpen && (
+                          <div className="flex flex-col gap-1.5 pl-8 pr-2 pt-1 pb-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-accent pt-1">Current Systems</span>
+                            {currentSystems.length > 0 ? (
+                              currentSystems.map((prod, pIdx) => {
+                                const Icons = [Cpu, Layers, Sparkles];
+                                const ProdIcon = Icons[pIdx % Icons.length];
+                                return (
+                                  <button
+                                    key={prod._id}
+                                    onClick={() => handleNavigate(`/products/${prod.slug?.current || ''}`)}
+                                    className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg text-left text-xs text-secondary-text hover:text-accent hover:bg-black/5 transition-colors"
+                                  >
+                                    <ProdIcon size={14} className="text-accent shrink-0" />
+                                    <span>{prod.name}</span>
+                                  </button>
+                                );
+                              })
+                            ) : (
+                              <div className="py-1 px-2.5 text-[11px] text-secondary-text/70">No current systems available.</div>
+                            )}
+
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-accent pt-2">Upcoming Releases</span>
+                            {upcomingReleases.length > 0 ? (
+                              upcomingReleases.map((prod) => (
+                                <div key={prod._id} className="py-1.5 px-2.5 text-xs text-secondary-text/80 flex items-center justify-between gap-2">
+                                  <span>{prod.name}</span>
+                                  {prod.badge && (
+                                    <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/20 shrink-0">
+                                      {prod.badge}
+                                    </span>
+                                  )}
+                                </div>
+                              ))
+                            ) : (
+                              <div className="py-1 px-2.5 text-[11px] text-secondary-text/70">No upcoming releases.</div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : item.path === '/about' ? (
                       <div>
                         <div className="flex items-center justify-between">
                           <button
