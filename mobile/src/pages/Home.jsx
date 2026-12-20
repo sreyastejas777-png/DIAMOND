@@ -286,7 +286,7 @@ export default function Home() {
         className="relative z-10 w-full max-w-[1600px] min-[1600px]:max-w-[98vw] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 pt-8 sm:pt-12 pb-4 sm:pb-6 overflow-hidden"
       >
         {/* Subtle Ambient Golden Bloom */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-secondary/10 dark:bg-accent/10 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(circle,rgba(184,133,15,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
         {/* 4 Clean Stat Cards Grid */}
         <motion.div
@@ -314,7 +314,7 @@ export default function Home() {
       {/* WHY CHOOSE US */}
       <section
         ref={whyChooseRef}
-        className="relative flex w-full flex-col justify-center items-center overflow-hidden bg-white/40 dark:bg-white/[0.01] backdrop-blur-[2px] px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 pt-6 sm:pt-8 pb-14 sm:pb-18 md:pb-20"
+        className="relative flex w-full flex-col justify-center items-center overflow-hidden bg-white/40 dark:bg-white/[0.01] px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 pt-6 sm:pt-8 pb-14 sm:pb-18 md:pb-20"
       >
         <GradientBlobs variant="section" />
 
@@ -418,7 +418,7 @@ export default function Home() {
       </section>
 
       {/* MACHINE OVERVIEW */}
-      <div className="bg-white/40 dark:bg-white/[0.01] backdrop-blur-[2px]">
+      <div className="bg-white/40 dark:bg-white/[0.01]">
         <MachineOverview />
       </div>
       {/* TESTIMONIALS & FAQ PARALLAX CONTAINER */}
@@ -469,9 +469,9 @@ export default function Home() {
         <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative z-20 flex w-full flex-col justify-center items-center px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 xl:min-h-[80svh] pt-8 sm:pt-14 pb-16 sm:pb-20 bg-white/60 dark:bg-white/[0.02] backdrop-blur-md border-t border-primary/5 dark:border-white/10 shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.06)] dark:shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.5)] transform-gpu"
+          className="relative z-20 flex w-full flex-col justify-center items-center px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 xl:min-h-[80svh] pt-8 sm:pt-14 pb-16 sm:pb-20 bg-white/90 dark:bg-white/[0.03] border-t border-primary/5 dark:border-white/10 shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.06)] dark:shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.5)] transform-gpu"
         >
           <div className="w-full xl:max-w-[98vw] mx-auto flex flex-col justify-center items-center h-full">
             <SectionHeading
