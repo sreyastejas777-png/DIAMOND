@@ -9,17 +9,60 @@ const initialForm = { name: '', email: '', phone: '', business: '', message: '' 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const timestamp = new Date().toLocaleString();
+      const scriptURL = import.meta.env.VITE_CONTACT_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbxYauh0oUUort8A1aYRgsnXrhUaQNK8hbBzlyk8WacWsqtqkqlzS6UvYr7ErKZ4FY_m/exec';
+
+      if (scriptURL === 'YOUR_CONTACT_GOOGLE_SCRIPT_URL_HERE') {
+        console.warn('Contact Google Sheets Webhook URL is not set. Simulating success.');
+        setTimeout(() => {
+          setSubmitted(true);
+          setIsLoading(false);
+        }, 1000);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', form.name);
+      formData.append('email', form.email);
+      formData.append('phone', form.phone);
+      formData.append('business', form.business);
+      formData.append('message', form.message);
+      formData.append('timestamp', timestamp);
+
+      const response = await fetch(scriptURL, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        setForm(initialForm);
+      } else {
+        throw new Error('Network response was not ok');
+      }
+    } catch (err) {
+      console.error('Error submitting contact form:', err);
+      setError('Failed to send message. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleReset = () => {
     setForm(initialForm);
     setSubmitted(false);
+    setError(null);
   };
 
   return (
@@ -128,8 +171,9 @@ export default function Contact() {
                   placeholder="Your Message"
                   className="w-full rounded-xl border border-border bg-bg px-4 py-3 text-sm text-primary-text outline-none focus:ring-1 focus:ring-accent"
                 />
-                <Button type="submit" variant="primary" className="w-full justify-center mt-2">
-                  Submit
+                {error && <p className="text-red-500 text-xs font-medium">{error}</p>}
+                <Button type="submit" variant="primary" disabled={isLoading} className="w-full justify-center mt-2">
+                  {isLoading ? 'Sending...' : 'Submit'}
                 </Button>
               </form>
             )}
