@@ -120,7 +120,7 @@ export default function MachineOverview() {
           <div className="relative h-full w-full overflow-hidden rounded-[22px]">
             <img
               src={heroDryer}
-              alt="CALOR MEGA Industrial Food Dehydrator with feature hotspots"
+              alt="INNOVA TECH Industrial Food Dehydrator with feature hotspots"
               className="h-full w-full object-cover object-left select-none"
               loading="eager"
             />

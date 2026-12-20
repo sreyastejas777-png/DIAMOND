@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
       <SectionHeading eyebrow="Legal" title="Privacy Policy" center={false} />
       <div className="space-y-6 text-primary/75 dark:text-paper/75 leading-relaxed">
         <p>
-          CALOR MEGA respects your privacy. Information submitted through our contact, quote and newsletter forms —
+          INNOVA TECH respects your privacy. Information submitted through our contact, quote and newsletter forms —
           including your name, email, phone number and business details — is used solely to respond to your inquiry
           and provide relevant product information.
         </p>

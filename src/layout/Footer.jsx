@@ -23,7 +23,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:px-8 md:grid-cols-4">
         <div>
           <p className="font-display text-2xl font-bold">
-            CALOR <span className="text-accent">MEGA</span>
+            INNOVA <span className="text-accent">TECH</span>
           </p>
           <p className="mt-4 text-sm leading-relaxed text-white/60">
             Premium industrial food drying solutions that preserve freshness, increase profit and reduce food waste.
@@ -77,7 +77,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-6 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} CALOR MEGA. All rights reserved.
+        © {new Date().getFullYear()} INNOVA TECH. All rights reserved.
       </div>
     </footer>
   );

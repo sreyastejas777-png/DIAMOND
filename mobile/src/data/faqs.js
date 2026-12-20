@@ -1,6 +1,6 @@
 export const faqs = [
   {
-    question: 'What produce can CALOR MEGA dryers handle?',
+    question: 'What produce can INNOVA TECH dryers handle?',
     answer:
       'Our machines are engineered for jackfruit, banana, mango, pineapple, coconut, vegetables, herbs, spices, fruits, fish and medicinal plants — with custom profiles for each.',
   },
@@ -25,7 +25,7 @@ export const faqs = [
       'Every purchase includes on-site installation guidance and full operator training on the digital control panel and maintenance procedures.',
   },
   {
-    question: 'What is the warranty on CALOR MEGA machines?',
+    question: 'What is the warranty on INNOVA TECH machines?',
     answer:
       'All machines come with a comprehensive multi-year warranty covering heating elements, control electronics and structural components.',
   },

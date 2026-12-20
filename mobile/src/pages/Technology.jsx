@@ -653,7 +653,7 @@ export default function Technology() {
           <div className="mb-8 text-center">
             <div className="inline-block px-3 py-1 mb-3 bg-accent/10 text-accent rounded-full text-xs font-bold tracking-wider uppercase border border-accent/20">Engineering Specs</div>
             <h2 className="text-3xl font-bold font-outfit mb-2">Technical Data Sheet</h2>
-            <div className="text-sm text-secondary-text">{datasheetData?.title || 'CALOR MEGA Batch System Parameters'}</div>
+            <div className="text-sm text-secondary-text">{datasheetData?.title || 'INNOVA TECH Batch System Parameters'}</div>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-border shadow-sm mb-10">
@@ -738,7 +738,7 @@ export default function Technology() {
               </div>
               <h2 className="text-2xl font-bold font-outfit mb-2 text-primary-text">Applications & Processing</h2>
               <p className="text-xs text-secondary-text max-w-xs mx-auto">
-                CALOR MEGA dryers are trusted across fruit, spice, grain, nut, and botanical processing.
+                INNOVA TECH dryers are trusted across fruit, spice, grain, nut, and botanical processing.
               </p>
             </div>
 

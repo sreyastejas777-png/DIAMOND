@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GiComputerFan } from 'react-icons/gi';
 
-const NAME = 'CALOR MEGA';
+const NAME = 'INNOVA TECH';
 const DURATION = 1300;
 const NBSP = ' ';
 

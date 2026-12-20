@@ -161,7 +161,7 @@ export default function Contact() {
 
           <div className="mt-4 overflow-hidden rounded-2xl shadow-sm border border-border">
             <iframe
-              title="CALOR MEGA location"
+              title="INNOVA TECH location"
               src={mapSrc}
               width="100%"
               height="200"

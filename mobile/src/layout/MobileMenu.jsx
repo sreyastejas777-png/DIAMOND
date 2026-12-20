@@ -62,7 +62,7 @@ export default function MobileMenu({ isOpen, onClose }) {
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-display font-bold bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
-                  Calor Mega
+                  INNOVA TECH
                 </h2>
                 <p className="text-[10px] text-secondary-text mt-1 uppercase tracking-wider">Navigation</p>
               </div>

@@ -141,7 +141,7 @@ export default function Home() {
                 Get a Quote
               </Button>
               <Button as={Link} to="/products" variant="outline">
-                Explore CalorMega
+                Explore Innova Tech
               </Button>
             </div>
           </motion.div>
@@ -156,7 +156,7 @@ export default function Home() {
           >
             <img
               src={mfImg}
-              alt="CALOR MEGA industrial food dehydrator with trays loaded"
+              alt="INNOVA TECH industrial food dehydrator with trays loaded"
               className="w-full max-w-[500px] sm:max-w-[600px] h-auto object-contain drop-shadow-2xl"
             />
           </motion.div>
@@ -202,7 +202,7 @@ export default function Home() {
                 Get a Quote
               </Button>
               <Button as={Link} to="/products" variant="outline">
-                Explore CalorMega
+                Explore Innova Tech
               </Button>
             </div>
           </motion.div>
@@ -292,8 +292,8 @@ export default function Home() {
           className="relative z-10 w-full max-w-[1500px] min-[1600px]:max-w-[98vw] mx-auto"
         >
           <SectionHeading
-            eyebrow="The CALOR MEGA Difference"
-            title="Why Choose CALOR MEGA"
+            eyebrow="The INNOVA TECH Difference"
+            title="Why Choose INNOVA TECH"
             subtitle="Precision moisture control, peak energy efficiency, and certified food safety."
             className="mb-6 sm:mb-8 max-w-2xl mx-auto text-center"
           />
@@ -314,7 +314,7 @@ export default function Home() {
         <SectionHeading
           eyebrow="Built to Dry Anything"
           title="Featured Crops and Applications"
-          subtitle="From crops and spices to tropical fruits and medicinal herbs, CALOR MEGA adapts to your produce."
+          subtitle="From crops and spices to tropical fruits and medicinal herbs, INNOVA TECH adapts to your produce."
           className="mb-5 sm:mb-6 max-w-3xl mx-auto text-center"
         />
 
@@ -380,7 +380,7 @@ export default function Home() {
               <SectionHeading
                 eyebrow="Why Farmers Trust Us"
                 title="What Our Customers Say"
-                subtitle="Real results from farmers, processors and exporters using CALOR MEGA."
+                subtitle="Real results from farmers, processors and exporters using INNOVA TECH."
                 className="mb-8 sm:mb-10 max-w-2xl mx-auto text-center"
               />
             </motion.div>

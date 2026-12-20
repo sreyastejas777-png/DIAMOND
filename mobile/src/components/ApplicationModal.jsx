@@ -52,7 +52,7 @@ export default function ApplicationModal({ application, allApplications, onClose
                 >
                   <FaTimes className="text-sm" />
                 </button>
-                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-accent">CALOR MEGA Performance</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-accent">INNOVA TECH Performance</p>
                 <h3 className="mt-1 font-display text-2xl font-bold">{app.title}</h3>
               </div>
 
@@ -128,7 +128,7 @@ export default function ApplicationModal({ application, allApplications, onClose
                 )}
 
                 <Button as={Link} to="/quote" variant="accent" className="mt-8 w-full justify-center">
-                  Can CALOR MEGA Process My {app.title}?
+                  Can INNOVA TECH Process My {app.title}?
                 </Button>
               </div>
             </motion.div>

@@ -10,7 +10,7 @@ export default function Footer() {
         
         {/* Brand */}
         <div className="flex flex-col items-center">
-          <h2 className="text-xl font-cinzel font-extrabold tracking-widest text-accent">CALOR MEGA</h2>
+          <h2 className="text-xl font-cinzel font-extrabold tracking-widest text-accent">INNOVA TECH</h2>
         </div>
 
         {/* Quick Links */}
@@ -40,7 +40,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="w-full border-t border-white/10 pt-6 mt-2">
           <p className="text-xs text-paper/50">
-            &copy; {currentYear} Technology Calor Mega. All rights reserved.
+            &copy; {currentYear} INNOVA TECH. All rights reserved.
           </p>
         </div>
       </div>

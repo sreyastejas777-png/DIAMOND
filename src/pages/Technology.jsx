@@ -555,7 +555,7 @@ export default function Technology() {
               <span>Profit Tomorrow.</span>
             </h1>
             <p>
-              CALOR MEGA Industrial Dehydration Systems deliver premium drying performance with maximum product quality and extended shelf life.
+              INNOVA TECH Industrial Dehydration Systems deliver premium drying performance with maximum product quality and extended shelf life.
             </p>
 
             <div className="hero-stats-mini">
@@ -672,7 +672,7 @@ export default function Technology() {
           <div className="datasheet-header">
             <div className="engineering-label">Engineering Specs</div>
             <h2>Technical Data Sheet</h2>
-            <div className="system-params">{datasheetData?.title || 'CALOR MEGA Batch System Parameters'}</div>
+            <div className="system-params">{datasheetData?.title || 'INNOVA TECH Batch System Parameters'}</div>
           </div>
 
           <table className="specs-table">
@@ -763,7 +763,7 @@ export default function Technology() {
           <SectionHeading
             eyebrow="One Machine, Endless Produce"
             title="Applications and Processing"
-            subtitle="CALOR MEGA dryers are trusted across fruit, spice, plantation, grain, nut, tuber, vegetable, seafood, and botanical processing worldwide."
+            subtitle="INNOVA TECH dryers are trusted across fruit, spice, plantation, grain, nut, tuber, vegetable, seafood, and botanical processing worldwide."
             className="mb-8 sm:mb-10 max-w-3xl mx-auto text-center"
           />
 

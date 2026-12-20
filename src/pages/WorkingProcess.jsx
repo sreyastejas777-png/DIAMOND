@@ -9,7 +9,7 @@ export default function WorkingProcess() {
       <SectionHeading
         eyebrow="Step by Step"
         title="Working Process"
-        subtitle="From fresh harvest to shelf-stable produce — here is the CALOR MEGA drying journey."
+        subtitle="From fresh harvest to shelf-stable produce — here is the INNOVA TECH drying journey."
       />
 
       <div className="flex flex-col items-center gap-2 lg:hidden">

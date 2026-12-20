@@ -3,7 +3,7 @@ export const testimonials = [
     name: 'Ramesh Kumar',
     role: 'Jackfruit Farmer, Kerala',
     quote:
-      'CALOR MEGA changed our entire harvest cycle. We used to lose almost a third of our jackfruit to spoilage — now we dry and sell it year-round.',
+      'INNOVA TECH changed our entire harvest cycle. We used to lose almost a third of our jackfruit to spoilage — now we dry and sell it year-round.',
     rating: 5,
   },
   {

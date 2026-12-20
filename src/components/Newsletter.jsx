@@ -78,7 +78,7 @@ export default function Newsletter({ className = '' }) {
           Stay Ahead of the Harvest
         </h3>
         <p className="mx-auto mt-4 sm:mt-5 max-w-2xl text-base sm:text-lg md:text-xl text-white/80 leading-relaxed font-normal">
-          Subscribe for expert drying profiles, commercial crop guides, new technology releases, and seasonal offers from CALOR MEGA.
+          Subscribe for expert drying profiles, commercial crop guides, new technology releases, and seasonal offers from INNOVA TECH.
         </p>
 
         {submitted ? (

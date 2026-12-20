@@ -30,7 +30,7 @@ export default function GetQuote() {
       <SectionHeading
         eyebrow="Let's Talk Business"
         title="Get a Quote"
-        subtitle="Tell us about your operation and we'll recommend the right CALOR MEGA machine for your needs."
+        subtitle="Tell us about your operation and we'll recommend the right INNOVA TECH machine for your needs."
       />
 
       <motion.div
