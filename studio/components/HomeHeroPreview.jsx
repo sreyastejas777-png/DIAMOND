@@ -13,12 +13,35 @@ const FONT_FAMILY_MAP = {
   spaceGrotesk: '"Space Grotesk", system-ui, sans-serif',
 };
 
+const FONT_OPTIONS = [
+  { label: 'Default', value: '' },
+  { label: 'Playfair Display', value: 'display' },
+  { label: 'Roboto / Inter', value: 'sans' },
+  { label: 'Roboto Condensed', value: 'condensed' },
+  { label: 'Cinzel', value: 'cinzel' },
+  { label: 'Montserrat', value: 'montserrat' },
+  { label: 'Oswald', value: 'oswald' },
+  { label: 'Poppins', value: 'poppins' },
+  { label: 'Lora', value: 'lora' },
+  { label: 'Space Grotesk', value: 'spaceGrotesk' },
+];
+
+const SWATCHES = ['#1C1C1C', '#FFFFFF', '#E09F3E', '#C48E28', '#4B5563', '#0F172A', '#153B2E', '#DC2626'];
+
+const TEXT_TARGETS = [
+  { key: 'eyebrow', label: 'Eyebrow', colorField: 'eyebrowColor', sizeField: 'eyebrowSize', defaultSize: 12 },
+  { key: 'line1', label: 'Line 1', colorField: 'headingColor', sizeField: 'headingLine1Size', defaultSize: 67 },
+  { key: 'highlight', label: 'Highlight', colorField: 'highlightColor', sizeField: 'highlightSize', defaultSize: 67 },
+  { key: 'line2', label: 'Line 2', colorField: 'headingLine2Color', sizeField: 'headingLine2Size', defaultSize: 67 },
+  { key: 'desc', label: 'Description', colorField: 'descriptionColor', sizeField: 'descriptionSize', defaultSize: 18 },
+];
+
 // Matches Tailwind xl (1280-1535px) sizes in src/pages/Home.jsx
 const HEADING_SIZE_PX = {
-  sm: 51.2, // 3.2rem
-  md: 59.2, // 3.7rem
-  lg: 67.2, // 4.2rem (default xl:text-[4.2rem])
-  xl: 75.2, // 4.7rem
+  sm: 51.2,
+  md: 59.2,
+  lg: 67.2,
+  xl: 75.2,
 };
 
 const DESIGN_WIDTH = 1440;
@@ -33,6 +56,7 @@ export default function HomeHeroPreview() {
   const [scale, setScale] = useState(0.45);
   const [imageUrl, setImageUrl] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedTarget, setSelectedTarget] = useState('line1');
   const [dragState, setDragState] = useState(null);
   const dragRef = useRef(null);
 
@@ -73,6 +97,16 @@ export default function HomeHeroPreview() {
       cancelled = true;
     };
   }, [client, currentRef]);
+
+  const patchTargetField = (field, val) => {
+    if (!rawId || !patch) return;
+    const keyPath = activeSlideKey ? `images[_key=="${activeSlideKey}"].${field}` : field;
+    if (val === '' || val === null || val === undefined) {
+      patch.execute([{ unset: [keyPath] }]);
+    } else {
+      patch.execute([{ set: { [keyPath]: val } }]);
+    }
+  };
 
   useEffect(() => {
     const handlePointerMove = (e) => {
@@ -121,6 +155,9 @@ export default function HomeHeroPreview() {
   const startDrag = (key, xField, yField) => (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const matchTarget = TEXT_TARGETS.find((t) => t.key === key);
+    if (matchTarget) setSelectedTarget(matchTarget.key);
+
     const startX = numVal(activeSlide[xField], doc[xField], 0);
     const startY = numVal(activeSlide[yField], doc[yField], 0);
     const initial = { key, xField, yField, x: startX, y: startY, slideKey: activeSlideKey };
@@ -216,9 +253,13 @@ export default function HomeHeroPreview() {
   const descPos = getOffset('desc', 'descriptionOffsetX', 'descriptionOffsetY');
   const btnPos = getOffset('buttons', 'buttonsOffsetX', 'buttonsOffsetY');
 
-  const draggableHoverStyle = (isDragging) => ({
+  const draggableHoverStyle = (isDragging, isSelected) => ({
     cursor: isDragging ? 'grabbing' : 'grab',
-    outline: isDragging ? '2px dashed #E09F3E' : '1px dashed transparent',
+    outline: isDragging
+      ? '2px solid #E09F3E'
+      : isSelected
+        ? '1px dashed rgba(224,159,62,0.8)'
+        : '1px dashed transparent',
     outlineOffset: '4px',
     borderRadius: '6px',
     userSelect: 'none',
@@ -232,6 +273,14 @@ export default function HomeHeroPreview() {
     activeSlide.description ||
     doc.description ||
     'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.';
+
+  const targetMeta = TEXT_TARGETS.find((t) => t.key === selectedTarget) || TEXT_TARGETS[1];
+  const currentTargetColor = activeSlide[targetMeta.colorField] || doc[targetMeta.colorField] || '';
+  const currentTargetSize = numVal(
+    activeSlide[targetMeta.sizeField],
+    doc[targetMeta.sizeField],
+    targetMeta.defaultSize
+  );
 
   return (
     <div style={{ border: '1px solid #d4d4d8', borderRadius: 12, overflow: 'hidden', background: '#faf8f5' }}>
@@ -255,8 +304,8 @@ export default function HomeHeroPreview() {
       >
         <span>
           {images.length > 0
-            ? `EDITING IMG ${safeIdx + 1} — Drag text/buttons to position for this image`
-            : 'LIVE DESKTOP PREVIEW — Drag text/buttons to reposition'}
+            ? `EDITING IMG ${safeIdx + 1} — Click or drag any text below`
+            : 'LIVE DESKTOP PREVIEW — Click or drag any text'}
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {images.length > 1 &&
@@ -412,14 +461,14 @@ export default function HomeHeroPreview() {
               {/* Eyebrow (Draggable) */}
               <div
                 onPointerDown={startDrag('eyebrow', 'eyebrowOffsetX', 'eyebrowOffsetY')}
-                title="Drag to move Eyebrow"
+                title="Click or drag Eyebrow"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '16px',
                   marginBottom: '28px',
                   transform: `translate(${eyebrowPos.x}px, ${eyebrowPos.y}px)`,
-                  ...draggableHoverStyle(dragState?.key === 'eyebrow'),
+                  ...draggableHoverStyle(dragState?.key === 'eyebrow', selectedTarget === 'eyebrow'),
                 }}
               >
                 <div style={{ height: '2px', width: '40px', background: 'rgba(224,159,62,0.8)' }} />
@@ -454,12 +503,12 @@ export default function HomeHeroPreview() {
               >
                 <span
                   onPointerDown={startDrag('line1', 'headingLine1OffsetX', 'headingLine1OffsetY')}
-                  title="Drag to move Heading Line 1"
+                  title="Click or drag Heading Line 1"
                   style={{
                     display: 'inline-block',
                     fontSize: line1Size ? `${line1Size}px` : undefined,
                     transform: `translate(${line1Pos.x}px, ${line1Pos.y}px)`,
-                    ...draggableHoverStyle(dragState?.key === 'line1'),
+                    ...draggableHoverStyle(dragState?.key === 'line1', selectedTarget === 'line1'),
                   }}
                 >
                   {line1Text}
@@ -467,12 +516,12 @@ export default function HomeHeroPreview() {
                 {highlightText && (
                   <span
                     onPointerDown={startDrag('highlight', 'highlightOffsetX', 'highlightOffsetY')}
-                    title="Drag to move Highlighted Word"
+                    title="Click or drag Highlighted Word"
                     style={{
                       display: 'inline-block',
                       fontSize: highlightSize ? `${highlightSize}px` : undefined,
                       transform: `translate(${highlightPos.x}px, ${highlightPos.y}px)`,
-                      ...draggableHoverStyle(dragState?.key === 'highlight'),
+                      ...draggableHoverStyle(dragState?.key === 'highlight', selectedTarget === 'highlight'),
                       ...(activeSlide.highlightColor || doc.highlightColor
                         ? { color: activeSlide.highlightColor || doc.highlightColor }
                         : {
@@ -489,7 +538,7 @@ export default function HomeHeroPreview() {
                 {line2Text && (
                   <span
                     onPointerDown={startDrag('line2', 'headingLine2OffsetX', 'headingLine2OffsetY')}
-                    title="Drag to move Heading Line 2"
+                    title="Click or drag Heading Line 2"
                     style={{
                       display: 'block',
                       fontSize: line2Size ? `${line2Size}px` : undefined,
@@ -500,7 +549,7 @@ export default function HomeHeroPreview() {
                         doc.headingColor ||
                         '#1C1C1C',
                       transform: `translate(${line2Pos.x}px, ${line2Pos.y}px)`,
-                      ...draggableHoverStyle(dragState?.key === 'line2'),
+                      ...draggableHoverStyle(dragState?.key === 'line2', selectedTarget === 'line2'),
                     }}
                   >
                     {line2Text}
@@ -511,7 +560,7 @@ export default function HomeHeroPreview() {
               {/* Description (Draggable) */}
               <p
                 onPointerDown={startDrag('desc', 'descriptionOffsetX', 'descriptionOffsetY')}
-                title="Drag to move Description"
+                title="Click or drag Description"
                 style={{
                   margin: '0 0 40px 0',
                   maxWidth: '500px',
@@ -521,7 +570,7 @@ export default function HomeHeroPreview() {
                   fontWeight: 400,
                   color: activeSlide.descriptionColor || doc.descriptionColor || 'rgba(28,28,28,0.75)',
                   transform: `translate(${descPos.x}px, ${descPos.y}px)`,
-                  ...draggableHoverStyle(dragState?.key === 'desc'),
+                  ...draggableHoverStyle(dragState?.key === 'desc', selectedTarget === 'desc'),
                 }}
               >
                 {descText}
@@ -530,14 +579,14 @@ export default function HomeHeroPreview() {
               {/* Buttons (Draggable) */}
               <div
                 onPointerDown={startDrag('buttons', 'buttonsOffsetX', 'buttonsOffsetY')}
-                title="Drag to move Buttons"
+                title="Click or drag Buttons"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
                   alignItems: 'center',
                   gap: '16px',
                   transform: `translate(${btnPos.x}px, ${btnPos.y}px)`,
-                  ...draggableHoverStyle(dragState?.key === 'buttons'),
+                  ...draggableHoverStyle(dragState?.key === 'buttons', false),
                 }}
               >
                 <span
@@ -572,6 +621,217 @@ export default function HomeHeroPreview() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Quick Per-Image Toolbar directly below preview */}
+      <div
+        style={{
+          padding: '10px 14px',
+          background: '#f4f4f5',
+          borderTop: '1px solid #e4e4e7',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+          fontSize: 12,
+          color: '#18181b',
+        }}
+      >
+        {/* Row 1: Select Text Element + Color Palette + Font Size */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            {TEXT_TARGETS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setSelectedTarget(t.key)}
+                style={{
+                  padding: '4px 9px',
+                  borderRadius: 6,
+                  border: selectedTarget === t.key ? '1px solid #E09F3E' : '1px solid #d4d4d8',
+                  background: selectedTarget === t.key ? '#E09F3E' : '#fff',
+                  color: '#1C1C1C',
+                  fontWeight: 700,
+                  fontSize: 11,
+                  cursor: 'pointer',
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {SWATCHES.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                title={hex}
+                onClick={() => patchTargetField(targetMeta.colorField, hex)}
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: 4,
+                  backgroundColor: hex,
+                  border:
+                    currentTargetColor?.toLowerCase() === hex.toLowerCase()
+                      ? '2px solid #E09F3E'
+                      : '1px solid rgba(0,0,0,0.25)',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              />
+            ))}
+            <input
+              type="color"
+              title="Custom Color"
+              value={/^#[0-9A-Fa-f]{6}$/.test(currentTargetColor) ? currentTargetColor : '#1C1C1C'}
+              onChange={(e) => patchTargetField(targetMeta.colorField, e.target.value.toUpperCase())}
+              style={{ width: 22, height: 22, border: 'none', padding: 0, background: 'transparent', cursor: 'pointer' }}
+            />
+            {activeSlide[targetMeta.colorField] && (
+              <button
+                type="button"
+                onClick={() => patchTargetField(targetMeta.colorField, null)}
+                style={{
+                  padding: '2px 6px',
+                  borderRadius: 4,
+                  border: '1px solid #d4d4d8',
+                  background: '#fff',
+                  fontSize: 10,
+                  cursor: 'pointer',
+                }}
+              >
+                Reset
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Size:</span>
+            <button
+              type="button"
+              onClick={() => patchTargetField(targetMeta.sizeField, Math.max(8, currentTargetSize - 2))}
+              style={{ width: 22, height: 22, borderRadius: 4, border: '1px solid #d4d4d8', background: '#fff', cursor: 'pointer' }}
+            >
+              -
+            </button>
+            <input
+              type="number"
+              value={currentTargetSize}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isNaN(n) && n > 0) patchTargetField(targetMeta.sizeField, n);
+              }}
+              style={{
+                width: 46,
+                padding: '2px 4px',
+                borderRadius: 4,
+                border: '1px solid #d4d4d8',
+                textAlign: 'center',
+                fontSize: 11,
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => patchTargetField(targetMeta.sizeField, currentTargetSize + 2)}
+              style={{ width: 22, height: 22, borderRadius: 4, border: '1px solid #d4d4d8', background: '#fff', cursor: 'pointer' }}
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Per-Image Fonts, Placement, Backdrop & Image Framing */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Heading Font:</span>
+            <select
+              value={activeSlide.headingFont || ''}
+              onChange={(e) => patchTargetField('headingFont', e.target.value)}
+              style={{ padding: '3px 6px', borderRadius: 4, border: '1px solid #d4d4d8', fontSize: 11, background: '#fff' }}
+            >
+              {FONT_OPTIONS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Body Font:</span>
+            <select
+              value={activeSlide.bodyFont || ''}
+              onChange={(e) => patchTargetField('bodyFont', e.target.value)}
+              style={{ padding: '3px 6px', borderRadius: 4, border: '1px solid #d4d4d8', fontSize: 11, background: '#fff' }}
+            >
+              {FONT_OPTIONS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Text Side:</span>
+            <select
+              value={activeSlide.contentPlacement || ''}
+              onChange={(e) => patchTargetField('contentPlacement', e.target.value)}
+              style={{ padding: '3px 6px', borderRadius: 4, border: '1px solid #d4d4d8', fontSize: 11, background: '#fff' }}
+            >
+              <option value="">Default</option>
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Backdrop:</span>
+            <select
+              value={activeSlide.textBackdrop || ''}
+              onChange={(e) => patchTargetField('textBackdrop', e.target.value)}
+              style={{ padding: '3px 6px', borderRadius: 4, border: '1px solid #d4d4d8', fontSize: 11, background: '#fff' }}
+            >
+              <option value="">Default</option>
+              <option value="none">None</option>
+              <option value="softLight">Light Glass</option>
+              <option value="softDark">Dark Glass</option>
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Img Y%:</span>
+            <input
+              type="number"
+              min={-30}
+              max={30}
+              value={imageOffsetY}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isNaN(n)) patchTargetField('imageOffsetY', n);
+              }}
+              style={{ width: 44, padding: '2px 4px', borderRadius: 4, border: '1px solid #d4d4d8', textAlign: 'center', fontSize: 11 }}
+            />
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>Zoom:</span>
+            <input
+              type="number"
+              step={0.05}
+              min={0.85}
+              max={1.25}
+              value={imageScale}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isNaN(n)) patchTargetField('imageScale', n);
+              }}
+              style={{ width: 48, padding: '2px 4px', borderRadius: 4, border: '1px solid #d4d4d8', textAlign: 'center', fontSize: 11 }}
+            />
+          </label>
         </div>
       </div>
     </div>
