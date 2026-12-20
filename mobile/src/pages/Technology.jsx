@@ -47,12 +47,19 @@ export default function Technology() {
 
   useEffect(() => {
     if (location.hash === '#applications') {
-      const el = document.getElementById('applications');
-      if (el) {
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      }
+      const scrollToApps = () => {
+        const el = document.getElementById('applications');
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      };
+      const t1 = setTimeout(scrollToApps, 200);
+      const t2 = setTimeout(scrollToApps, 650);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
     }
   }, [location]);
 
