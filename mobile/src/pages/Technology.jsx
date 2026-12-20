@@ -9,9 +9,21 @@ import ApplicationCard from '../components/ApplicationCard';
 import ApplicationModal from '../components/ApplicationModal';
 import { applications as staticApplications } from '../data/applications';
 import { client } from '../sanityClient';
+import { downloadDatasheetPdf } from '../utils/generateDatasheetPdf';
 import '../index.css'; // Ensure tailwind and global styles are applied
 
 gsap.registerPlugin(ScrollTrigger);
+
+const defaultDatasheetSpecs = [
+  { category: 'Construction', details: 'Double-walled SS304. Reinforced framing.' },
+  { category: 'Insulation', details: '75mm high-density rockwool / mineral wool.' },
+  { category: 'Control System', details: 'PID Digital Controller. Pt100 RTD sensor.' },
+  { category: 'Capacity', details: '50 kg, 100 kg, 200 kg, 500 kg, and custom.' },
+  { category: 'Drying Trays', details: 'Removable SS304 mesh tray racks.' },
+  { category: 'Heating', details: 'Finned stainless steel armored electric.' },
+  { category: 'Airflow', details: 'Direct-drive axial flow fans.' },
+  { category: 'Temperature', details: 'Ambient to 90°C (±1°C accuracy).' },
+];
 
 const applicationCategories = [
   'All',
@@ -721,13 +733,13 @@ export default function Technology() {
               <h3 className="font-bold text-primary-text text-lg mb-1">Technical Blueprints</h3>
               <p className="text-sm text-secondary-text">Download full dimensional drawings & wiring guides.</p>
             </div>
-            <a
-              href="./assets/downloads/CALOR_MEGA_Specs.pdf"
-              download="CALOR_MEGA_Specs.pdf"
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-soft"
+            <button
+              type="button"
+              onClick={() => downloadDatasheetPdf(datasheetData, defaultDatasheetSpecs)}
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-soft cursor-pointer"
             >
               <FaFileDownload /> Download PDF
-            </a>
+            </button>
           </div>
 
           {/* Applications Subsection */}

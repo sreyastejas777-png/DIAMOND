@@ -10,9 +10,23 @@ import ApplicationCard from '../components/ApplicationCard';
 import ApplicationModal from '../components/ApplicationModal';
 import { applications as staticApplications } from '../data/applications';
 import { client } from '../sanityClient';
+import { downloadDatasheetPdf } from '../utils/generateDatasheetPdf';
 import './Technology.css';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const defaultDatasheetSpecs = [
+  { category: 'Construction', details: 'Double-walled heavy gauge Stainless Steel (SS304 outer/inner, optional SS316 internal chamber for high-acid produce). Reinforced structural framing.' },
+  { category: 'Thermal Insulation', details: '75mm high-density rockwool / mineral wool insulation, minimizing heat dissipation and casing temperature.' },
+  { category: 'Control System', details: 'Microprocessor-based PID Digital Controller with dual displays for PV (Process Value) and SV (Set Value). Dynamic Pt100 RTD sensor.' },
+  { category: 'Capacity Range', details: 'Standard industrial configurations of 50 kg, 100 kg, 200 kg, 500 kg, and custom 1000+ kg continuous batch processing setups.' },
+  { category: 'Drying Trays', details: 'Removable SS304 mesh tray racks. Wire mesh spacing customized for tiny seeds, herbs, or large fruit chunks.' },
+  { category: 'Heating Method', details: 'Finned stainless steel armored electric heating elements, with support for steam heating coils or hot water heat exchangers.' },
+  { category: 'Airflow System', details: 'Direct-drive, dynamically balanced axial flow fans with high-temperature resistance and adjustable speed control for tailored laminar airflow.' },
+  { category: 'Temperature Range', details: 'Ambient to 90°C, adjustable with ±1°C accuracy. Built-in thermal safety override cut-off.' },
+  { category: 'Humidity Control', details: 'Active electronic humidity transmitter. Automated electric actuator dampers for exhaust air evacuation.' },
+  { category: 'Installation and Service', details: 'Factory-assembled skid-mounted design for rapid commissioning. Simple three-phase electrical input connection.' },
+];
 
 const applicationCategories = [
   'All',
@@ -746,13 +760,13 @@ export default function Technology() {
               <h3>Technical Blueprints and Brochure</h3>
               <p>Download full dimensional drawings, wiring guides, power ratings, and tray loading density sheets.</p>
             </div>
-            <a
-              href="./assets/downloads/CALOR_MEGA_Specs.pdf"
-              download="CALOR_MEGA_Specs.pdf"
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-soft transition-transform hover:scale-105"
+            <button
+              type="button"
+              onClick={() => downloadDatasheetPdf(datasheetData, defaultDatasheetSpecs)}
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-soft transition-transform hover:scale-105 cursor-pointer"
             >
               <FaFileDownload /> Download PDF Specs
-            </a>
+            </button>
           </div>
         </div>
       </section>
