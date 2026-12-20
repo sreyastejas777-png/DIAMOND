@@ -1,8 +1,23 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Target, Lightbulb, CheckCircle2, User, Building2, Calendar, BookOpen, PenTool, Layout, FileText, PhoneCall } from 'lucide-react';
 
 export default function About() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace('#', '');
+      const el = document.getElementById(id);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }, 150);
+      }
+    }
+  }, [location]);
+
   const team = [
     { name: 'Manoj KG', role: 'Faculty In-Charge', desc: 'Institutional oversight and academic mentorship', icon: BookOpen },
     { name: 'Ananthan PS', role: 'Team CEO', desc: 'Strategic leadership and operational execution', icon: User },
@@ -26,8 +41,9 @@ export default function About() {
         <div className="flex flex-col justify-start gap-12 lg:gap-16 w-full pt-4">
           
           {/* 1. HERO & COMPANY PROFILE */}
-          <motion.div 
-            className="text-center max-w-[900px] mx-auto flex flex-col gap-4 lg:gap-6"
+          <motion.div
+            id="profile"
+            className="scroll-mt-28 text-center max-w-[900px] mx-auto flex flex-col gap-4 lg:gap-6"
             {...fadeUp}
           >
             <span className="text-[16px] lg:text-[18px] font-black uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 drop-shadow-sm">
@@ -60,8 +76,9 @@ export default function About() {
 
           {/* 2. VISION & MISSION */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8 mt-6 lg:mt-0">
-            <motion.div 
-              className="p-6 lg:p-8 rounded-3xl bg-brand-light border border-accent/20 shadow-skeuo-out hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-center"
+            <motion.div
+              id="vision"
+              className="scroll-mt-28 p-6 lg:p-8 rounded-3xl bg-brand-light border border-accent/20 shadow-skeuo-out hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-center"
               initial={fadeUp.initial}
               whileInView={fadeUp.whileInView}
               viewport={fadeUp.viewport}
@@ -74,8 +91,9 @@ export default function About() {
               </p>
             </motion.div>
 
-            <motion.div 
-              className="p-6 lg:p-8 rounded-3xl bg-brand-light border border-accent/20 shadow-skeuo-out hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-center"
+            <motion.div
+              id="mission"
+              className="scroll-mt-28 p-6 lg:p-8 rounded-3xl bg-brand-light border border-accent/20 shadow-skeuo-out hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-center"
               initial={fadeUp.initial}
               whileInView={fadeUp.whileInView}
               viewport={fadeUp.viewport}
@@ -90,7 +108,7 @@ export default function About() {
           </div>
         </div>
         {/* NEW SECTION: WEBSITE STRUCTURE (PROPOSED SITE ARCHITECTURE) */}
-        <div className="flex flex-col gap-12 pt-8 border-t border-border/50">
+        <div id="structure" className="scroll-mt-28 flex flex-col gap-12 pt-8 border-t border-border/50">
           <div className="text-center max-w-[800px] mx-auto flex flex-col gap-4">
             <h2 className="text-4xl font-extrabold font-outfit text-primary-text">
               Website Structure & Requirements
@@ -159,7 +177,7 @@ export default function About() {
         </div>
 
         {/* NEW SECTION: TECHNICAL & DESIGN REQUIREMENTS */}
-        <div className="flex flex-col gap-12 pt-8 border-t border-border/50">
+        <div id="requirements" className="scroll-mt-28 flex flex-col gap-12 pt-8 border-t border-border/50">
           <div className="text-center max-w-[800px] mx-auto flex flex-col gap-4">
             <h2 className="text-4xl font-extrabold font-outfit text-primary-text">
               Technical & Design Capabilities
@@ -237,7 +255,7 @@ export default function About() {
         </div>
 
         {/* 3. TEAM HIERARCHY & LEADERSHIP */}
-        <div className="flex flex-col gap-12 pt-8 border-t border-border/50">
+        <div id="leadership" className="scroll-mt-28 flex flex-col gap-12 pt-8 border-t border-border/50">
           <div className="text-center max-w-[800px] mx-auto flex flex-col gap-4">
             <h2 className="text-4xl font-extrabold font-outfit text-primary-text">
               Leadership & Mentorship

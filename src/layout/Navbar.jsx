@@ -265,6 +265,13 @@ export default function Navbar() {
                 <div className="col-span-7 flex flex-col gap-3 border-l border-primary/10 dark:border-white/10 pl-6">
                   <span className="text-[11px] font-black uppercase tracking-wider text-accent font-sans">Explore Areas</span>
                   <div className="grid grid-cols-2 gap-3">
+                    <Link to="/about#profile" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
+                      <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
+                        <Building2 className="w-3.5 h-3.5 text-accent" />
+                        Company Profile
+                      </span>
+                      <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">INNOVA TECH &amp; launch.</span>
+                    </Link>
                     <Link to="/about#vision" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
                       <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
                         <Compass className="w-3.5 h-3.5 text-accent" />
@@ -279,19 +286,26 @@ export default function Navbar() {
                       </span>
                       <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">Practical engineering.</span>
                     </Link>
+                    <Link to="/about#structure" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
+                      <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
+                        <Layers className="w-3.5 h-3.5 text-accent" />
+                        Site Architecture
+                      </span>
+                      <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">Website structure.</span>
+                    </Link>
+                    <Link to="/about#requirements" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
+                      <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
+                        <Cpu className="w-3.5 h-3.5 text-accent" />
+                        Technical &amp; Design
+                      </span>
+                      <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">System requirements.</span>
+                    </Link>
                     <Link to="/about#leadership" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
                       <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
                         <Users className="w-3.5 h-3.5 text-accent" />
                         Leadership
                       </span>
                       <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">Meet our team.</span>
-                    </Link>
-                    <Link to="/about#profile" className="p-2.5 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 flex flex-col gap-1 transition-all border border-transparent hover:border-primary/10 dark:hover:border-white/10">
-                      <span className="text-[13px] font-bold text-primary dark:text-paper flex items-center gap-1.5 font-sans">
-                        <Building2 className="w-3.5 h-3.5 text-accent" />
-                        Company Profile
-                      </span>
-                      <span className="text-[10px] text-primary/50 dark:text-paper/50 font-sans">Our background.</span>
                     </Link>
                   </div>
                 </div>
@@ -492,17 +506,23 @@ export default function Navbar() {
 
                 {mobileAboutOpen && (
                   <div className="flex flex-col gap-2 pl-3 pt-2 text-xs">
+                    <Link to="/about#profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
+                      <Building2 className="w-3.5 h-3.5 text-accent" /> Company Profile
+                    </Link>
                     <Link to="/about#vision" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
                       <Compass className="w-3.5 h-3.5 text-accent" /> Our Vision
                     </Link>
                     <Link to="/about#mission" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
                       <Target className="w-3.5 h-3.5 text-accent" /> Our Mission
                     </Link>
+                    <Link to="/about#structure" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
+                      <Layers className="w-3.5 h-3.5 text-accent" /> Site Architecture
+                    </Link>
+                    <Link to="/about#requirements" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
+                      <Cpu className="w-3.5 h-3.5 text-accent" /> Technical &amp; Design
+                    </Link>
                     <Link to="/about#leadership" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
                       <Users className="w-3.5 h-3.5 text-accent" /> Leadership
-                    </Link>
-                    <Link to="/about#profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
-                      <Building2 className="w-3.5 h-3.5 text-accent" /> Company Profile
                     </Link>
                   </div>
                 )}
