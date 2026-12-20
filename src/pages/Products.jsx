@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Shield, Sparkles, Thermometer, Battery, MapPin } from 'lucide-react';
+import { Shield, Sparkles, Thermometer, Battery, MapPin, FileDown } from 'lucide-react';
 import { client, urlFor } from '../sanityClient';
+import { downloadProductPdf } from '../utils/generateProductPdf';
 export default function Products() {
   const [products, setProducts] = useState([]);
+  const [whatsappDigits, setWhatsappDigits] = useState('919999999999');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,11 +22,21 @@ export default function Products() {
           sizing,
           energy,
           specs,
+          detailedSpecs,
+          features,
+          useCases,
+          warranty,
           price,
           img
         }`;
-        const data = await client.fetch(query);
+        const contactQuery = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] { phone }`;
+        const [data, contact] = await Promise.all([
+          client.fetch(query),
+          client.fetch(contactQuery),
+        ]);
         setProducts(data);
+        const digits = (contact?.phone || '').replace(/\D/g, '');
+        if (digits) setWhatsappDigits(digits);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -131,7 +143,15 @@ export default function Products() {
                     <span className="text-secondary-text text-[18px]">Starting Price</span>
                     <span className="text-3xl font-extrabold text-primary-text">{product.price}</span>
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => downloadProductPdf(product)}
+                      className="inline-flex items-center justify-center gap-2 px-6 h-14 bg-surface hover:bg-bg active:scale-95 text-primary-text border border-border text-[17px] font-bold rounded-lg transition-all cursor-pointer focus:outline-none focus:ring-4 focus:ring-accent/30"
+                    >
+                      <FileDown className="w-5 h-5 text-accent" />
+                      Download PDF
+                    </button>
                     <Link
                       to={`/products/${product.slug?.current}`}
                       className="inline-flex items-center justify-center px-8 h-14 bg-accent hover:bg-accent/90 active:scale-95 text-white text-[18px] font-bold rounded-lg transition-all shadow-btn focus:outline-none focus:ring-4 focus:ring-accent"
@@ -139,7 +159,7 @@ export default function Products() {
                       View Details
                     </Link>
                     <a
-                      href={`https://wa.me/1234567890?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20place%20an%20enquiry%20regarding%20the%20${encodeURIComponent(product.name)}.`}
+                      href={`https://wa.me/${whatsappDigits}?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20place%20an%20enquiry%20regarding%20the%20${encodeURIComponent(product.name)}.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-8 h-14 bg-whatsapp hover:bg-whatsapp/90 active:scale-95 text-white text-[18px] font-bold rounded-lg transition-all focus:outline-none focus:ring-4 focus:ring-whatsapp"

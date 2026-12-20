@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Shield, Sparkles, Thermometer, Battery, MapPin } from 'lucide-react';
+import { Shield, Sparkles, Thermometer, Battery, MapPin, FileDown } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import { client, urlFor } from '../sanityClient';
+import { downloadProductPdf } from '../utils/generateProductPdf';
 
 export default function Products() {
   const [products, setProducts] = useState([]);
+  const [whatsappDigits, setWhatsappDigits] = useState('919999999999');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,11 +24,21 @@ export default function Products() {
           sizing,
           energy,
           specs,
+          detailedSpecs,
+          features,
+          useCases,
+          warranty,
           price,
           img
         }`;
-        const data = await client.fetch(query);
+        const contactQuery = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] { phone }`;
+        const [data, contact] = await Promise.all([
+          client.fetch(query),
+          client.fetch(contactQuery),
+        ]);
         setProducts(data);
+        const digits = (contact?.phone || '').replace(/\D/g, '');
+        if (digits) setWhatsappDigits(digits);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -121,6 +133,14 @@ export default function Products() {
                     <span className="text-secondary-text text-sm">Price</span>
                     <span className="text-xl font-extrabold text-primary-text">{product.price}</span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => downloadProductPdf(product)}
+                    className="flex items-center justify-center gap-2 w-full py-3.5 bg-bg text-primary-text border border-border text-sm font-bold rounded-xl active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <FileDown className="w-4 h-4 text-accent" />
+                    Download PDF
+                  </button>
                   <Link
                     to={`/products/${product.slug?.current}`}
                     className="flex items-center justify-center w-full py-3.5 bg-accent text-white text-sm font-bold rounded-xl shadow-btn active:scale-95 transition-transform"
@@ -128,7 +148,7 @@ export default function Products() {
                     View Details
                   </Link>
                   <a
-                    href={`https://wa.me/1234567890?text=Enquiry%20regarding%20${encodeURIComponent(product.name)}`}
+                    href={`https://wa.me/${whatsappDigits}?text=Enquiry%20regarding%20${encodeURIComponent(product.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center w-full py-3.5 bg-[#25D366] text-white text-sm font-bold rounded-xl active:scale-95 transition-transform"

@@ -7,14 +7,21 @@ export default function ProductDetail() {
   const { id } = useParams(); // 'id' parameter now acts as the Sanity slug
   const [activeTab, setActiveTab] = useState('specs'); // 'specs', 'installation', 'maintenance'
   const [product, setProduct] = useState(null);
+  const [whatsappDigits, setWhatsappDigits] = useState('919999999999');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const query = `*[_type == "product" && slug.current == $slug][0]`;
-        const data = await client.fetch(query, { slug: id });
+        const contactQuery = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] { phone }`;
+        const [data, contact] = await Promise.all([
+          client.fetch(query, { slug: id }),
+          client.fetch(contactQuery),
+        ]);
         setProduct(data);
+        const digits = (contact?.phone || '').replace(/\D/g, '');
+        if (digits) setWhatsappDigits(digits);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching product details:", error);
@@ -99,7 +106,7 @@ export default function ProductDetail() {
                 <span className="text-4xl font-extrabold text-primary-text">{product.price}</span>
               </div>
               <a
-                href={`https://wa.me/1234567890?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20request%20information%20and%20purchase%20enquiry%20on%20the%20${encodeURIComponent(product.name)}.`}
+                href={`https://wa.me/${whatsappDigits}?text=Hello%20Innova%20Tech%2C%20I%20would%20like%20to%20request%20information%20and%20purchase%20enquiry%20on%20the%20${encodeURIComponent(product.name)}.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 h-14 bg-whatsapp hover:bg-whatsapp/90 active:scale-95 text-white text-[18px] font-bold rounded-lg transition-all shadow-md focus:outline-none focus:ring-4 focus:ring-whatsapp"
