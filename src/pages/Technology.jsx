@@ -8,7 +8,7 @@ import { FaFileDownload, FaWhatsapp, FaArrowRight, FaChevronDown } from 'react-i
 import SectionHeading from '../components/SectionHeading';
 import ApplicationCard from '../components/ApplicationCard';
 import ApplicationModal from '../components/ApplicationModal';
-import { applications } from '../data/applications';
+import { applications as staticApplications } from '../data/applications';
 import { client } from '../sanityClient';
 import './Technology.css';
 
@@ -31,6 +31,7 @@ export default function Technology() {
   const centerBlockRef = useRef(null);
   const [isScrolledToBottom, setIsScrolledToBottom] = useState(false);
   const [datasheetData, setDatasheetData] = useState(null);
+  const [applicationsList, setApplicationsList] = useState(staticApplications);
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeAppCategory, setActiveAppCategory] = useState('All');
   const location = useLocation();
@@ -47,8 +48,8 @@ export default function Technology() {
   }, [location]);
 
   const filteredApps = activeAppCategory === 'All'
-    ? applications
-    : applications.filter(app => app.category === activeAppCategory);
+    ? applicationsList
+    : applicationsList.filter(app => app.category === activeAppCategory);
 
   useEffect(() => {
     const fetchDatasheet = async () => {
@@ -60,7 +61,31 @@ export default function Technology() {
         console.error("Error fetching technical datasheet:", error);
       }
     };
+    const fetchApplications = async () => {
+      try {
+        const query = `*[_type == "application"] | order(_createdAt asc) {
+          _id,
+          title,
+          category,
+          description,
+          moistureBefore,
+          moistureAfter,
+          shelfBefore,
+          shelfAfter,
+          products,
+          benefits,
+          related
+        }`;
+        const data = await client.fetch(query);
+        if (Array.isArray(data) && data.length > 0) {
+          setApplicationsList(data);
+        }
+      } catch (error) {
+        console.error("Error fetching applications from Sanity:", error);
+      }
+    };
     fetchDatasheet();
+    fetchApplications();
   }, []);
 
   // ─── ZOOM LOCK (Applies strictly to Technology page) ───
@@ -766,7 +791,7 @@ export default function Technology() {
             <AnimatePresence mode="popLayout">
               {filteredApps.map((app, i) => (
                 <ApplicationCard
-                  key={app.title}
+                  key={app._id || app.title}
                   application={app}
                   index={i}
                   onSelect={setSelectedApp}
@@ -795,6 +820,7 @@ export default function Technology() {
 
           <ApplicationModal
             application={selectedApp}
+            allApplications={applicationsList}
             onClose={() => setSelectedApp(null)}
             onSelectRelated={setSelectedApp}
           />

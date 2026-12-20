@@ -84,7 +84,7 @@ export default function ApplicationModal({ application, allApplications, onClose
                   <div>
                     <p className="mb-3 font-bold text-primary dark:text-paper">Possible Products</p>
                     <ul className="space-y-2">
-                      {app.products.map((p) => (
+                      {(app.products || []).map((p) => (
                         <li key={p} className="flex items-center gap-2 text-sm text-primary/75 dark:text-paper/75">
                           <FaCheckCircle className="text-accent shrink-0" /> {p}
                         </li>
@@ -94,7 +94,7 @@ export default function ApplicationModal({ application, allApplications, onClose
                   <div>
                     <p className="mb-3 font-bold text-primary dark:text-paper">Business Benefits</p>
                     <ul className="space-y-2">
-                      {app.benefits.map((b) => (
+                      {(app.benefits || []).map((b) => (
                         <li key={b} className="flex items-center gap-2 text-sm text-primary/75 dark:text-paper/75">
                           <FaCheckCircle className="text-accent shrink-0" /> {b}
                         </li>
