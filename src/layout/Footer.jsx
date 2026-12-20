@@ -1,5 +1,13 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
+import { client } from '../sanityClient';
+
+const defaultContactInfo = {
+  address: 'Industrial Estate, Kochi, Kerala, India',
+  phone: '+91 99999 99999',
+  email: 'info@innovatech.com',
+};
 
 const quickLinks = [
   { label: 'Products', path: '/products' },
@@ -18,6 +26,31 @@ const socials = [
 ];
 
 export default function Footer() {
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      try {
+        const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
+          address,
+          phone,
+          email
+        }`;
+        const data = await client.fetch(query);
+        if (data) {
+          setContactInfo({
+            address: data.address || defaultContactInfo.address,
+            phone: data.phone || defaultContactInfo.phone,
+            email: data.email || defaultContactInfo.email,
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching footer contact info from Sanity:', error);
+      }
+    };
+    fetchContactInfo();
+  }, []);
+
   return (
     <footer className="bg-primary text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:px-8 md:grid-cols-4">
@@ -69,9 +102,19 @@ export default function Footer() {
         <div>
           <p className="mb-4 font-semibold text-accent">Contact</p>
           <ul className="space-y-3 text-sm text-white/70">
-            <li className="flex items-start gap-2"><FaMapMarkerAlt className="mt-1 shrink-0" /> Industrial Estate, Kochi, Kerala, India</li>
-            <li className="flex items-center gap-2"><FaPhoneAlt className="shrink-0" /> +91 99999 99999</li>
-            <li className="flex items-center gap-2"><FaEnvelope className="shrink-0" /> info@calormega.com</li>
+            <li className="flex items-start gap-2"><FaMapMarkerAlt className="mt-1 shrink-0" /> {contactInfo.address}</li>
+            <li className="flex items-center gap-2">
+              <FaPhoneAlt className="shrink-0" />
+              <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
+                {contactInfo.phone}
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <FaEnvelope className="shrink-0" />
+              <a href={`mailto:${contactInfo.email}`} className="hover:text-white transition-colors">
+                {contactInfo.email}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

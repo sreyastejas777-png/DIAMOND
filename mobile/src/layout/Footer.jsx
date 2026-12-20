@@ -1,8 +1,40 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
+import { client } from '../sanityClient';
+
+const defaultContactInfo = {
+  address: 'Industrial Estate, Kochi, Kerala, India',
+  phone: '+91 99999 99999',
+  email: 'info@innovatech.com',
+};
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      try {
+        const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
+          address,
+          phone,
+          email
+        }`;
+        const data = await client.fetch(query);
+        if (data) {
+          setContactInfo({
+            address: data.address || defaultContactInfo.address,
+            phone: data.phone || defaultContactInfo.phone,
+            email: data.email || defaultContactInfo.email,
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching mobile footer contact info from Sanity:', error);
+      }
+    };
+    fetchContactInfo();
+  }, []);
 
   return (
     <footer className="w-full bg-primary text-paper pt-8 pb-8 px-6 mt-12 rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] relative z-10">
@@ -19,6 +51,19 @@ export default function Footer() {
           <Link to="/products" className="hover:text-accent transition-colors">Machines</Link>
           <Link to="/gallery" className="hover:text-accent transition-colors">Gallery</Link>
           <Link to="/contact" className="hover:text-accent transition-colors">Contact</Link>
+        </div>
+
+        {/* Contact Info (Synced from Sanity) */}
+        <div className="flex flex-col items-center gap-1.5 text-xs text-paper/70 pt-2">
+          <p className="flex items-center gap-1.5">
+            <FaMapMarkerAlt className="text-accent shrink-0" /> {contactInfo.address}
+          </p>
+          <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="flex items-center gap-1.5 hover:text-accent transition-colors">
+            <FaPhoneAlt className="text-accent shrink-0" /> {contactInfo.phone}
+          </a>
+          <a href={`mailto:${contactInfo.email}`} className="flex items-center gap-1.5 hover:text-accent transition-colors">
+            <FaEnvelope className="text-accent shrink-0" /> {contactInfo.email}
+          </a>
         </div>
 
         {/* Socials */}

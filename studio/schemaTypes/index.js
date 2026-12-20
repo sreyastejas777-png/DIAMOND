@@ -4,6 +4,7 @@ import application from './application'
 import gallery from './gallery'
 import award from './award'
 import contactInfo from './contactInfo'
+import legalPages from './legalPages'
 
 export const schemaTypes = [
   product,
@@ -12,4 +13,5 @@ export const schemaTypes = [
   gallery,
   award,
   contactInfo,
+  legalPages,
 ]
