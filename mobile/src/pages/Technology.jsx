@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FaFileDownload } from 'react-icons/fa';
 import ApplicationCard from '../components/ApplicationCard';
 import ApplicationModal from '../components/ApplicationModal';
+import ApplicationsDownloadModal from '../components/ApplicationsDownloadModal';
 import { applications as staticApplications } from '../data/applications';
 import { client } from '../sanityClient';
 import { downloadDatasheetPdf } from '../utils/generateDatasheetPdf';
@@ -42,6 +43,7 @@ export default function Technology() {
   const [datasheetData, setDatasheetData] = useState(null);
   const [applicationsList, setApplicationsList] = useState(staticApplications);
   const [selectedApp, setSelectedApp] = useState(null);
+  const [showAppsDownloadModal, setShowAppsDownloadModal] = useState(false);
   const [activeAppCategory, setActiveAppCategory] = useState('All');
   const location = useLocation();
 
@@ -801,14 +803,20 @@ export default function Technology() {
                 <h3 className="font-bold text-primary-text text-lg mb-1">Produce Processing Guide</h3>
                 <p className="text-sm text-secondary-text">Download drying parameters, moisture targets & batch yields for 50+ crops.</p>
               </div>
-              <a
-                href="./assets/downloads/CALOR_MEGA_Applications_Guide.pdf"
-                download="CALOR_MEGA_Applications_Guide.pdf"
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-soft"
+              <button
+                type="button"
+                onClick={() => setShowAppsDownloadModal(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-soft cursor-pointer"
               >
                 <FaFileDownload /> Download Applications PDF
-              </a>
+              </button>
             </div>
+
+            <ApplicationsDownloadModal
+              isOpen={showAppsDownloadModal}
+              onClose={() => setShowAppsDownloadModal(false)}
+              applications={applicationsList}
+            />
 
             <ApplicationModal
               application={selectedApp}
