@@ -8,7 +8,6 @@ export default {
     { name: 'images', title: 'Background & Transitions', default: true },
     { name: 'layout', title: 'Image & Content Placement' },
     { name: 'content', title: 'Text Content' },
-    { name: 'style', title: 'Per-Text Size, Color & Position' },
   ],
   fields: [
     {
@@ -18,7 +17,7 @@ export default {
       components: {
         input: HomeHeroPreview,
       },
-      group: ['images', 'layout', 'content', 'style'],
+      group: ['images', 'layout', 'content'],
     },
     {
       name: 'title',
@@ -158,63 +157,12 @@ export default {
       initialValue: 'none',
     },
 
-    // --- TEXT CONTENT ---
-    {
-      name: 'eyebrow',
-      title: 'Eyebrow Label',
-      type: 'string',
-      initialValue: 'Industrial Food Dehydration',
-      group: 'content',
-    },
-    {
-      name: 'headingLine1',
-      title: 'Heading Line 1',
-      type: 'string',
-      initialValue: 'PRESERVE',
-      group: 'content',
-    },
-    {
-      name: 'headingHighlight',
-      title: 'Heading Highlighted Word',
-      type: 'string',
-      initialValue: 'MORE.',
-      group: 'content',
-    },
-    {
-      name: 'headingLine2',
-      title: 'Heading Line 2',
-      type: 'string',
-      initialValue: 'WASTE LESS.',
-      group: 'content',
-    },
-    {
-      name: 'description',
-      title: 'Description',
-      type: 'text',
-      initialValue: 'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.',
-      group: 'content',
-    },
-    {
-      name: 'primaryButtonText',
-      title: 'Primary Button Text',
-      type: 'string',
-      initialValue: 'Get a Quote',
-      group: 'content',
-    },
-    {
-      name: 'secondaryButtonText',
-      title: 'Secondary Button Text',
-      type: 'string',
-      initialValue: 'Explore Innova Tech',
-      group: 'content',
-    },
-
-    // --- COLORS & TYPOGRAPHY ---
+    // --- TEXT CONTENT (with per-text color, size & position right below each text) ---
     {
       name: 'headingFont',
       title: 'Heading Font Style',
       type: 'string',
-      group: 'style',
+      group: 'content',
       options: {
         list: [
           { title: 'Playfair Display (Default Serif)', value: 'display' },
@@ -229,7 +177,7 @@ export default {
       name: 'bodyFont',
       title: 'Description Font Style',
       type: 'string',
-      group: 'style',
+      group: 'content',
       options: {
         list: [
           { title: 'Roboto / Inter (Default Sans)', value: 'sans' },
@@ -242,9 +190,9 @@ export default {
     },
     {
       name: 'headingSize',
-      title: 'Heading Font Size',
+      title: 'Default Heading Font Size',
       type: 'string',
-      group: 'style',
+      group: 'content',
       options: {
         list: [
           { title: 'Compact', value: 'sm' },
@@ -256,159 +204,220 @@ export default {
       },
       initialValue: 'lg',
     },
+
+    // 1. Eyebrow
     {
-      name: 'headingColor',
-      title: 'Heading Text Color (Hex, e.g. #1C1C1C or #FFFFFF)',
+      name: 'eyebrow',
+      title: 'Eyebrow Label',
       type: 'string',
-      description: 'Leave blank to use default theme color.',
-      group: 'style',
-    },
-    {
-      name: 'highlightColor',
-      title: 'Highlighted Word Color (Hex, e.g. #E09F3E)',
-      type: 'string',
-      description: 'Leave blank to use default gold gradient.',
-      group: 'style',
-    },
-    {
-      name: 'descriptionColor',
-      title: 'Description Text Color (Hex, e.g. #333333 or #F5F5F5)',
-      type: 'string',
-      description: 'Leave blank to use default theme color.',
-      group: 'style',
+      initialValue: 'Industrial Food Dehydration',
+      group: 'content',
     },
     {
       name: 'eyebrowColor',
       title: 'Eyebrow Text Color (Hex, e.g. #666666 or #FFFFFF)',
       type: 'string',
       description: 'Leave blank to use default theme color.',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'eyebrowSize',
       title: 'Eyebrow Font Size (px)',
       type: 'number',
       description: 'Optional custom font size in px (default: 12).',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'eyebrowOffsetX',
       title: 'Eyebrow Horizontal Position Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'eyebrowOffsetY',
       title: 'Eyebrow Vertical Position Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
+    },
+
+    // 2. Heading Line 1
+    {
+      name: 'headingLine1',
+      title: 'Heading Line 1',
+      type: 'string',
+      initialValue: 'PRESERVE',
+      group: 'content',
+    },
+    {
+      name: 'headingColor',
+      title: 'Heading Line 1 Color (Hex, e.g. #1C1C1C or #FFFFFF)',
+      type: 'string',
+      description: 'Leave blank to use default theme color.',
+      group: 'content',
     },
     {
       name: 'headingLine1Size',
       title: 'Heading Line 1 Font Size (px)',
       type: 'number',
       description: 'Optional custom font size in px (leave blank for default).',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'headingLine1OffsetX',
       title: 'Heading Line 1 Horizontal Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'headingLine1OffsetY',
       title: 'Heading Line 1 Vertical Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
+    },
+
+    // 3. Highlighted Word
+    {
+      name: 'headingHighlight',
+      title: 'Heading Highlighted Word',
+      type: 'string',
+      initialValue: 'MORE.',
+      group: 'content',
+    },
+    {
+      name: 'highlightColor',
+      title: 'Highlighted Word Color (Hex, e.g. #E09F3E)',
+      type: 'string',
+      description: 'Leave blank to use default gold gradient.',
+      group: 'content',
     },
     {
       name: 'highlightSize',
       title: 'Highlighted Word Font Size (px)',
       type: 'number',
       description: 'Optional custom font size in px (leave blank for default).',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'highlightOffsetX',
       title: 'Highlighted Word Horizontal Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'highlightOffsetY',
       title: 'Highlighted Word Vertical Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
+    },
+
+    // 4. Heading Line 2
+    {
+      name: 'headingLine2',
+      title: 'Heading Line 2',
+      type: 'string',
+      initialValue: 'WASTE LESS.',
+      group: 'content',
     },
     {
       name: 'headingLine2Color',
       title: 'Heading Line 2 Color (Hex, e.g. #1C1C1C or #FFFFFF)',
       type: 'string',
-      description: 'Optional override for Line 2 (defaults to Heading Text Color).',
-      group: 'style',
+      description: 'Optional override for Line 2 (defaults to Heading Line 1 Color).',
+      group: 'content',
     },
     {
       name: 'headingLine2Size',
       title: 'Heading Line 2 Font Size (px)',
       type: 'number',
       description: 'Optional custom font size in px (leave blank for default).',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'headingLine2OffsetX',
       title: 'Heading Line 2 Horizontal Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'headingLine2OffsetY',
       title: 'Heading Line 2 Vertical Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
+    },
+
+    // 5. Description
+    {
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      initialValue: 'Industrial food dehydration engineered for longer shelf life and greater value from every harvest.',
+      group: 'content',
+    },
+    {
+      name: 'descriptionColor',
+      title: 'Description Text Color (Hex, e.g. #333333 or #F5F5F5)',
+      type: 'string',
+      description: 'Leave blank to use default theme color.',
+      group: 'content',
     },
     {
       name: 'descriptionSize',
       title: 'Description Font Size (px)',
       type: 'number',
       description: 'Optional custom font size in px (default: 18).',
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'descriptionOffsetX',
       title: 'Description Horizontal Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'descriptionOffsetY',
       title: 'Description Vertical Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
+    },
+
+    // 6. Buttons
+    {
+      name: 'primaryButtonText',
+      title: 'Primary Button Text',
+      type: 'string',
+      initialValue: 'Get a Quote',
+      group: 'content',
+    },
+    {
+      name: 'secondaryButtonText',
+      title: 'Secondary Button Text',
+      type: 'string',
+      initialValue: 'Explore Innova Tech',
+      group: 'content',
     },
     {
       name: 'buttonsOffsetX',
       title: 'Buttons Horizontal Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
     {
       name: 'buttonsOffsetY',
       title: 'Buttons Vertical Offset (px)',
       type: 'number',
       initialValue: 0,
-      group: 'style',
+      group: 'content',
     },
   ],
   preview: {
