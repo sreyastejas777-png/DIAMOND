@@ -1,10 +1,50 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Target, Lightbulb, CheckCircle2, User, Building2, Calendar, BookOpen, PenTool, Layout, FileText, PhoneCall } from 'lucide-react';
+import { client, urlFor } from '../sanityClient';
+
+const defaultTeam = [
+  { name: 'Manoj KG', role: 'Faculty In-Charge', desc: 'Institutional oversight and academic mentorship', icon: BookOpen },
+  { name: 'Ananthan PS', role: 'Team CEO', desc: 'Strategic leadership and operational execution', icon: User },
+  { name: 'Midhun Mohan', role: 'Technical Designer', desc: 'Machinery design, prototyping, and technical specifications', icon: PenTool },
+  { name: 'Swaroop S', role: 'Sales & Supply Coordinator', desc: 'Supply chain, client outreach, and vendor logistics', icon: Building2 },
+  { name: 'Aparna SK', role: 'Documentation Head', desc: 'Compliance, technical reporting, and corporate documentation', icon: CheckCircle2 }
+];
 
 export default function About() {
   const location = useLocation();
+  const [team, setTeam] = useState(defaultTeam);
+
+  useEffect(() => {
+    const fetchTeam = async () => {
+      try {
+        const query = `*[_type == "teamMember"] | order(order asc, _createdAt asc) {
+          _id,
+          name,
+          role,
+          description,
+          photo
+        }`;
+        const data = await client.fetch(query);
+        if (Array.isArray(data) && data.length > 0) {
+          setTeam(
+            data.map((m, idx) => ({
+              _id: m._id,
+              name: m.name,
+              role: m.role,
+              desc: m.description || '',
+              photo: m.photo,
+              icon: defaultTeam[idx % defaultTeam.length].icon,
+            }))
+          );
+        }
+      } catch (error) {
+        console.error('Error fetching leadership team from Sanity:', error);
+      }
+    };
+    fetchTeam();
+  }, []);
 
   useEffect(() => {
     if (location.hash) {
@@ -17,14 +57,6 @@ export default function About() {
       }
     }
   }, [location]);
-
-  const team = [
-    { name: 'Manoj KG', role: 'Faculty In-Charge', desc: 'Institutional oversight and academic mentorship', icon: BookOpen },
-    { name: 'Ananthan PS', role: 'Team CEO', desc: 'Strategic leadership and operational execution', icon: User },
-    { name: 'Midhun Mohan', role: 'Technical Designer', desc: 'Machinery design, prototyping, and technical specifications', icon: PenTool },
-    { name: 'Swaroop S', role: 'Sales & Supply Coordinator', desc: 'Supply chain, client outreach, and vendor logistics', icon: Building2 },
-    { name: 'Aparna SK', role: 'Documentation Head', desc: 'Compliance, technical reporting, and corporate documentation', icon: CheckCircle2 }
-  ];
 
   const fadeUp = {
     initial: { opacity: 0, y: 50, scale: 0.95, filter: "blur(10px)" },
@@ -267,20 +299,28 @@ export default function About() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {team.map((member, idx) => {
-              const Icon = member.icon;
+              const Icon = member.icon || User;
               return (
                 <motion.div
-                  key={idx}
-                  className="p-6 rounded-2xl bg-surface border border-border shadow-soft flex flex-col gap-4 hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
+                  key={member._id || idx}
+                  className="p-6 rounded-2xl bg-surface border border-border shadow-soft flex items-start gap-5 hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
                   initial={fadeUp.initial}
                   whileInView={fadeUp.whileInView}
                   viewport={fadeUp.viewport}
                   transition={{ ...fadeUp.transition, delay: idx * 0.1 }}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <div>
+                  {member.photo ? (
+                    <img
+                      src={urlFor(member.photo).width(240).height(240).fit('crop').url()}
+                      alt={member.name}
+                      className="w-20 h-20 rounded-2xl object-cover border border-border shrink-0 shadow-sm"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent shrink-0">
+                      <Icon className="w-6 h-6" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
                     <h3 className="text-2xl font-bold font-outfit text-primary-text mb-1">{member.name}</h3>
                     <span className="text-[14px] font-black uppercase tracking-wider text-accent block mb-3">
                       {member.role}
