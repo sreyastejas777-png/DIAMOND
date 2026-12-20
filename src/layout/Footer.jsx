@@ -18,15 +18,16 @@ const quickLinks = [
   { label: 'Contact', path: '/contact' },
 ];
 
-const socials = [
-  { icon: FaFacebookF, href: 'https://facebook.com' },
-  { icon: FaInstagram, href: 'https://instagram.com' },
-  { icon: FaLinkedinIn, href: 'https://linkedin.com' },
-  { icon: FaYoutube, href: 'https://youtube.com' },
-];
+const defaultSocials = {
+  facebook: 'https://facebook.com',
+  instagram: 'https://instagram.com',
+  linkedin: 'https://linkedin.com',
+  youtube: 'https://youtube.com',
+};
 
 export default function Footer() {
   const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+  const [socialLinks, setSocialLinks] = useState(defaultSocials);
 
   useEffect(() => {
     const fetchContactInfo = async () => {
@@ -34,7 +35,8 @@ export default function Footer() {
         const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
           address,
           phone,
-          email
+          email,
+          socialLinks
         }`;
         const data = await client.fetch(query);
         if (data) {
@@ -43,6 +45,14 @@ export default function Footer() {
             phone: data.phone || defaultContactInfo.phone,
             email: data.email || defaultContactInfo.email,
           });
+          if (data.socialLinks) {
+            setSocialLinks({
+              facebook: data.socialLinks.facebook || defaultSocials.facebook,
+              instagram: data.socialLinks.instagram || defaultSocials.instagram,
+              linkedin: data.socialLinks.linkedin || defaultSocials.linkedin,
+              youtube: data.socialLinks.youtube || defaultSocials.youtube,
+            });
+          }
         }
       } catch (error) {
         console.error('Error fetching footer contact info from Sanity:', error);
@@ -50,6 +60,13 @@ export default function Footer() {
     };
     fetchContactInfo();
   }, []);
+
+  const socials = [
+    { icon: FaFacebookF, href: socialLinks.facebook, label: 'Facebook' },
+    { icon: FaInstagram, href: socialLinks.instagram, label: 'Instagram' },
+    { icon: FaLinkedinIn, href: socialLinks.linkedin, label: 'LinkedIn' },
+    { icon: FaYoutube, href: socialLinks.youtube, label: 'YouTube' },
+  ];
 
   return (
     <footer className="bg-primary text-white">
@@ -64,8 +81,9 @@ export default function Footer() {
           <div className="mt-5 flex gap-3">
             {socials.map((s, i) => (
               <a
-                key={i}
+                key={s.label}
                 href={s.href}
+                aria-label={s.label}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-accent hover:text-primary"

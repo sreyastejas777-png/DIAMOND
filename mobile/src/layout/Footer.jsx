@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram, FaYoutube, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
 import { client } from '../sanityClient';
 
 const defaultContactInfo = {
@@ -9,9 +9,18 @@ const defaultContactInfo = {
   email: 'info@innovatech.com',
 };
 
+const defaultSocials = {
+  facebook: 'https://facebook.com',
+  twitter: 'https://twitter.com',
+  linkedin: 'https://linkedin.com',
+  instagram: 'https://instagram.com',
+  youtube: 'https://youtube.com',
+};
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+  const [socialLinks, setSocialLinks] = useState(defaultSocials);
 
   useEffect(() => {
     const fetchContactInfo = async () => {
@@ -19,7 +28,8 @@ export default function Footer() {
         const query = `*[_type == "contactInfo"] | order(_updatedAt desc)[0] {
           address,
           phone,
-          email
+          email,
+          socialLinks
         }`;
         const data = await client.fetch(query);
         if (data) {
@@ -28,6 +38,15 @@ export default function Footer() {
             phone: data.phone || defaultContactInfo.phone,
             email: data.email || defaultContactInfo.email,
           });
+          if (data.socialLinks) {
+            setSocialLinks({
+              facebook: data.socialLinks.facebook || defaultSocials.facebook,
+              twitter: data.socialLinks.twitter || defaultSocials.twitter,
+              linkedin: data.socialLinks.linkedin || defaultSocials.linkedin,
+              instagram: data.socialLinks.instagram || defaultSocials.instagram,
+              youtube: data.socialLinks.youtube || defaultSocials.youtube,
+            });
+          }
         }
       } catch (error) {
         console.error('Error fetching mobile footer contact info from Sanity:', error);
@@ -74,18 +93,21 @@ export default function Footer() {
         </div>
 
         {/* Socials */}
-        <div className="flex items-center gap-5 pt-4">
-          <a href="#" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
+        <div className="flex items-center gap-4 pt-4">
+          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
             <FaFacebook size={18} />
           </a>
-          <a href="#" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
-            <FaTwitter size={18} />
+          <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
+            <FaInstagram size={18} />
           </a>
-          <a href="#" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
+          <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
             <FaLinkedin size={18} />
           </a>
-          <a href="#" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
-            <FaInstagram size={18} />
+          <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
+            <FaYoutube size={18} />
+          </a>
+          <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="p-2 bg-white/5 rounded-full text-paper hover:text-accent hover:bg-white/10 transition-colors">
+            <FaTwitter size={18} />
           </a>
         </div>
 
