@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUGGESTED_QUESTIONS, getChatbotReply } from '../utils/chatbotEngine';
+import { client } from '../sanityClient';
 import { Send, X } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 
@@ -92,8 +93,50 @@ export default function AIChatbotPopup() {
   ]);
   const [inputVal, setInputVal] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [products, setProducts] = useState([]);
+  const productsRef = useRef([]);
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchProductsForChat = async () => {
+      try {
+        const query = `*[_type == "product"] | order(_createdAt asc) {
+          _id,
+          name,
+          slug,
+          tagline,
+          status,
+          badge,
+          releaseDateText,
+          price,
+          desc,
+          overview,
+          capacity,
+          sizing,
+          energy,
+          warranty,
+          specs,
+          features,
+          useCases,
+          installation,
+          maintenance
+        }`;
+        const data = await client.fetch(query);
+        if (isMounted && Array.isArray(data)) {
+          setProducts(data);
+          productsRef.current = data;
+        }
+      } catch (error) {
+        console.error('Error fetching Sanity products for chatbot:', error);
+      }
+    };
+    fetchProductsForChat();
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
 
   // Auto-focus input when chat window opens
   useEffect(() => {
@@ -138,7 +181,8 @@ export default function AIChatbotPopup() {
 
     // Generate bot reply after a premium typing lag
     setTimeout(() => {
-      const { text: botReply, isWhatsAppRedirect } = getChatbotReply(textToSend);
+      const activeProducts = productsRef.current.length > 0 ? productsRef.current : products;
+      const { text: botReply, isWhatsAppRedirect } = getChatbotReply(textToSend, activeProducts);
 
       setIsTyping(false);
       setMessages(prev => [...prev, { sender: 'bot', text: botReply, isWhatsAppRedirect }]);
