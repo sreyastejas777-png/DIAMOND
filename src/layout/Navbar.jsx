@@ -5,6 +5,7 @@ import { FaBars, FaTimes, FaSun, FaMoon, FaSearch } from 'react-icons/fa';
 import { ChevronDown, Cpu, Layers, Sparkles, Compass, Target, Users, Building2, ArrowRight, Sun, Moon } from 'lucide-react';
 import { navLinks } from '../data/navigation';
 import { useTheme } from '../context/ThemeContext';
+import { client } from '../sanityClient';
 import Button from '../components/Button';
 import SearchBar from '../components/SearchBar';
 
@@ -14,7 +15,38 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+  const [currentSystems, setCurrentSystems] = useState([]);
+  const [upcomingReleases, setUpcomingReleases] = useState([]);
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchNavProducts = async () => {
+      try {
+        const query = `*[_type == "product"] | order(_createdAt asc) {
+          _id,
+          name,
+          slug,
+          status,
+          badge,
+          releaseDateText,
+          tagline,
+          capacity,
+          desc
+        }`;
+        const data = await client.fetch(query);
+        if (!isMounted || !Array.isArray(data)) return;
+        setCurrentSystems(data.filter((item) => !item.status || item.status === 'current'));
+        setUpcomingReleases(data.filter((item) => item.status === 'upcoming'));
+      } catch (error) {
+        console.error('Error fetching navbar products from Sanity:', error);
+      }
+    };
+    fetchNavProducts();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -79,27 +111,34 @@ export default function Navbar() {
                 <div className="col-span-5 flex flex-col gap-4">
                   <h4 className="text-[13px] font-black uppercase tracking-wider text-accent font-sans">Current Systems</h4>
                   <div className="flex flex-col gap-2">
-                    <Link to="/products/mega" className="p-3 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 transition-all flex flex-col gap-1 border border-transparent hover:border-primary/10 dark:hover:border-white/10">
-                      <span className="text-[15px] font-bold text-primary dark:text-paper flex items-center gap-2 font-sans">
-                        <Cpu className="w-4 h-4 text-accent" />
-                        Calor Mega
+                    {currentSystems.length > 0 ? (
+                      currentSystems.map((product, idx) => {
+                        const Icons = [Cpu, Layers, Sparkles];
+                        const Icon = Icons[idx % Icons.length];
+                        const summary = product.tagline || (product.capacity ? `Capacity: ${product.capacity}` : product.desc);
+                        return (
+                          <Link
+                            key={product._id}
+                            to={`/products/${product.slug?.current || ''}`}
+                            className="p-3 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 transition-all flex flex-col gap-1 border border-transparent hover:border-primary/10 dark:hover:border-white/10"
+                          >
+                            <span className="text-[15px] font-bold text-primary dark:text-paper flex items-center gap-2 font-sans">
+                              <Icon className="w-4 h-4 text-accent shrink-0" />
+                              {product.name}
+                            </span>
+                            {summary && (
+                              <span className="text-[12px] text-primary/60 dark:text-paper/60 font-sans line-clamp-2">
+                                {summary}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <span className="text-[12px] text-primary/50 dark:text-paper/50 font-sans p-3">
+                        No current systems available.
                       </span>
-                      <span className="text-[12px] text-primary/60 dark:text-paper/60 font-sans">Walk-in 10x10ft insulated room. Capacity: 1200L / 24 hrs.</span>
-                    </Link>
-                    <Link to="/products/standard" className="p-3 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 transition-all flex flex-col gap-1 border border-transparent hover:border-primary/10 dark:hover:border-white/10">
-                      <span className="text-[15px] font-bold text-primary dark:text-paper flex items-center gap-2 font-sans">
-                        <Layers className="w-4 h-4 text-accent" />
-                        Calor Standard
-                      </span>
-                      <span className="text-[12px] text-primary/60 dark:text-paper/60 font-sans">Commercial drying cabinet. Capacity: 350L / 24 hrs.</span>
-                    </Link>
-                    <Link to="/products/mini" className="p-3 rounded-xl hover:bg-primary/5 dark:hover:bg-white/5 transition-all flex flex-col gap-1 border border-transparent hover:border-primary/10 dark:hover:border-white/10">
-                      <span className="text-[15px] font-bold text-primary dark:text-paper flex items-center gap-2 font-sans">
-                        <Sparkles className="w-4 h-4 text-accent" />
-                        Calor Mini
-                      </span>
-                      <span className="text-[12px] text-primary/60 dark:text-paper/60 font-sans">Precision desktop drier. Capacity: 80L / 24 hrs.</span>
-                    </Link>
+                    )}
                   </div>
                 </div>
 
@@ -107,27 +146,32 @@ export default function Navbar() {
                 <div className="col-span-4 flex flex-col gap-4 border-l border-primary/10 dark:border-white/10 pl-6">
                   <h4 className="text-[13px] font-black uppercase tracking-wider text-accent font-sans">Upcoming Releases</h4>
                   <div className="flex flex-col gap-2">
-                    <div className="p-3 rounded-xl bg-primary/[0.02] dark:bg-white/[0.02] flex flex-col gap-1 border border-primary/5 dark:border-white/5 select-none">
-                      <span className="text-[14px] font-bold text-primary/80 dark:text-paper/80 flex items-center justify-between font-sans">
-                        Calor Hybrid
-                        <span className="text-[9px] uppercase font-black tracking-widest px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/20">Solar Tech</span>
+                    {upcomingReleases.length > 0 ? (
+                      upcomingReleases.map((product) => (
+                        <div
+                          key={product._id}
+                          className="p-3 rounded-xl bg-primary/[0.02] dark:bg-white/[0.02] flex flex-col gap-1 border border-primary/5 dark:border-white/5 select-none"
+                        >
+                          <span className="text-[14px] font-bold text-primary/80 dark:text-paper/80 flex items-center justify-between gap-2 font-sans">
+                            <span>{product.name}</span>
+                            {product.badge && (
+                              <span className="text-[9px] uppercase font-black tracking-widest px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/20 shrink-0">
+                                {product.badge}
+                              </span>
+                            )}
+                          </span>
+                          {product.releaseDateText && (
+                            <span className="text-[11px] text-primary/50 dark:text-paper/50 font-sans">
+                              {product.releaseDateText}
+                            </span>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <span className="text-[12px] text-primary/50 dark:text-paper/50 font-sans p-3">
+                        No upcoming releases.
                       </span>
-                      <span className="text-[11px] text-primary/50 dark:text-paper/50 font-sans">Eco-friendly solar heat pump. Coming Q4 2026.</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-primary/[0.02] dark:bg-white/[0.02] flex flex-col gap-1 border border-primary/5 dark:border-white/5 select-none">
-                      <span className="text-[14px] font-bold text-primary/80 dark:text-paper/80 flex items-center justify-between font-sans">
-                        Calor Ultra
-                        <span className="text-[9px] uppercase font-black tracking-widest px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/20">Industrial</span>
-                      </span>
-                      <span className="text-[11px] text-primary/50 dark:text-paper/50 font-sans">Continuous belt dehydrator. Coming 2027.</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-primary/[0.02] dark:bg-white/[0.02] flex flex-col gap-1 border border-primary/5 dark:border-white/5 select-none">
-                      <span className="text-[14px] font-bold text-primary/80 dark:text-paper/80 flex items-center justify-between font-sans">
-                        Calor Nano
-                        <span className="text-[9px] uppercase font-black tracking-widest px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/20">Botanical</span>
-                      </span>
-                      <span className="text-[11px] text-primary/50 dark:text-paper/50 font-sans">Microscale precision dryer. Coming Q1 2027.</span>
-                    </div>
+                    )}
                   </div>
                 </div>
 
@@ -359,19 +403,34 @@ export default function Navbar() {
                 {mobileProductsOpen && (
                   <div className="flex flex-col gap-2 pl-3 pt-2 text-xs">
                     <span className="font-bold text-accent uppercase tracking-wider text-[10px]">Current Systems</span>
-                    <Link to="/products/mega" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
-                      <Cpu className="w-3.5 h-3.5 text-accent" /> Calor Mega
-                    </Link>
-                    <Link to="/products/standard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
-                      <Layers className="w-3.5 h-3.5 text-accent" /> Calor Standard
-                    </Link>
-                    <Link to="/products/mini" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90">
-                      <Sparkles className="w-3.5 h-3.5 text-accent" /> Calor Mini
-                    </Link>
+                    {currentSystems.length > 0 ? (
+                      currentSystems.map((product, idx) => {
+                        const Icons = [Cpu, Layers, Sparkles];
+                        const Icon = Icons[idx % Icons.length];
+                        return (
+                          <Link
+                            key={product._id}
+                            to={`/products/${product.slug?.current || ''}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-2 py-1 text-primary/90 dark:text-paper/90"
+                          >
+                            <Icon className="w-3.5 h-3.5 text-accent shrink-0" /> {product.name}
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <div className="py-1 text-primary/50 dark:text-paper/50">No current systems available.</div>
+                    )}
                     <span className="font-bold text-accent uppercase tracking-wider text-[10px] mt-2">Upcoming Releases</span>
-                    <div className="py-1 text-primary/60 dark:text-paper/60">Calor Hybrid (Solar Tech)</div>
-                    <div className="py-1 text-primary/60 dark:text-paper/60">Calor Ultra (Industrial)</div>
-                    <div className="py-1 text-primary/60 dark:text-paper/60">Calor Nano (Botanical)</div>
+                    {upcomingReleases.length > 0 ? (
+                      upcomingReleases.map((product) => (
+                        <div key={product._id} className="py-1 text-primary/60 dark:text-paper/60">
+                          {product.name}{product.badge ? ` (${product.badge})` : ''}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="py-1 text-primary/50 dark:text-paper/50">No upcoming releases.</div>
+                    )}
                   </div>
                 )}
               </div>
