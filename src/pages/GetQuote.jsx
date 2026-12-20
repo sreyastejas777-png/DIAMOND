@@ -17,12 +17,56 @@ const initialForm = {
 export default function GetQuote() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const timestamp = new Date().toLocaleString();
+      const scriptURL = import.meta.env.VITE_QUOTE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbyRtWAEUU1tHwvtVzJAEobDQl4HOkDhphnzaE4qD5OhhtDrp6iu-VZ0vJWp4RfZhLW8Jg/exec';
+
+      if (scriptURL === 'YOUR_QUOTE_GOOGLE_SCRIPT_URL_HERE') {
+        console.warn('Quote Google Sheets Webhook URL is not set. Simulating success.');
+        setTimeout(() => {
+          setSubmitted(true);
+          setIsLoading(false);
+        }, 1000);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', form.name);
+      formData.append('company', form.company);
+      formData.append('phone', form.phone);
+      formData.append('email', form.email);
+      formData.append('capacity', form.capacity);
+      formData.append('purpose', form.purpose);
+      formData.append('message', form.message);
+      formData.append('timestamp', timestamp);
+
+      const response = await fetch(scriptURL, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        setForm(initialForm);
+      } else {
+        throw new Error('Network response was not ok');
+      }
+    } catch (err) {
+      console.error('Error submitting quote request:', err);
+      setError('Failed to submit quote request. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -120,8 +164,9 @@ export default function GetQuote() {
               placeholder="Additional Details"
               className="w-full rounded-xl border border-primary/10 dark:border-white/10 bg-primary/[0.03] dark:bg-white/5 px-4 py-3 text-sm text-primary dark:text-paper outline-none focus:ring-2 focus:ring-accent"
             />
-            <Button type="submit" variant="accent" icon={FaFileInvoiceDollar} className="w-full justify-center">
-              Submit Quote Request
+            {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
+            <Button type="submit" variant="accent" icon={FaFileInvoiceDollar} disabled={isLoading} className="w-full justify-center">
+              {isLoading ? 'Sending...' : 'Submit Quote Request'}
             </Button>
           </form>
         )}
