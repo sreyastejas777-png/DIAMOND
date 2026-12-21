@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFormValue, useClient, useDocumentOperation } from 'sanity';
 
 const DESIGN_WIDTH = 1440;
-const DESIGN_HEIGHT = 760;
+const DESIGN_HEIGHT = 810;
 const LIVE_DEFAULT_URL = 'https://sreyastejas777-png.github.io/DIAMOND';
 const LOCAL_DEFAULT_URL = 'http://localhost:5173';
 const STORAGE_KEY = 'innova_widget_preview_base_url';
@@ -39,7 +39,9 @@ export default function PageWidgetPreview() {
   const client = useClient({ apiVersion: '2024-01-01' });
 
   const containerRef = useRef(null);
+  const iframeRef = useRef(null);
   const dragRef = useRef(null);
+
   const [scale, setScale] = useState(0.45);
   const [previewPage, setPreviewPage] = useState('home');
   const [mediaUrl, setMediaUrl] = useState('');
@@ -48,6 +50,8 @@ export default function PageWidgetPreview() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [bridgeReady, setBridgeReady] = useState(false);
+  const [sectionRects, setSectionRects] = useState({});
 
   const targetPage = doc.targetPage || 'home';
   const widgetType = doc.widgetType || 'sticker';
@@ -133,10 +137,65 @@ export default function PageWidgetPreview() {
     };
   }, [widgetType, stickerRef, videoRef, externalVideoUrl, client]);
 
+  // Listen for live-site preview bridge messages (section rects & ready signal)
+  useEffect(() => {
+    const onMessage = (event) => {
+      const msg = event?.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'INNOVA_PREVIEW_READY') {
+        setBridgeReady(true);
+      } else if (msg.type === 'INNOVA_SECTION_RECT' && msg.section && msg.rect) {
+        setBridgeReady(true);
+        setSectionRects((prev) => ({ ...prev, [msg.section]: msg.rect }));
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  // Push live sticker state into the real website iframe so it renders 1:1 in DOM
+  useEffect(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(
+      {
+        type: 'INNOVA_WIDGET_PREVIEW',
+        payload: {
+          _id: rawId || 'preview-widget',
+          title: doc.title || 'Preview Widget',
+          targetPage,
+          widgetType,
+          previewMediaUrl: mediaUrl,
+          placementMode,
+          targetSection,
+          posX,
+          posY,
+          widthPx,
+          rotation,
+        },
+      },
+      '*'
+    );
+  }, [
+    bridgeReady,
+    rawId,
+    doc.title,
+    targetPage,
+    widgetType,
+    mediaUrl,
+    placementMode,
+    targetSection,
+    posX,
+    posY,
+    widthPx,
+    rotation,
+  ]);
+
   const applyBaseUrl = (next) => {
     const cleaned = (next || '').trim().replace(/\/+$/, '') || LIVE_DEFAULT_URL;
     setBaseUrl(cleaned);
     setUrlDraft(cleaned);
+    setBridgeReady(false);
     try {
       window.localStorage.setItem(STORAGE_KEY, cleaned);
     } catch {
@@ -150,27 +209,37 @@ export default function PageWidgetPreview() {
     patch.execute([{ set: fields }]);
   };
 
+  const activeSectionRect = placementMode === 'section' ? sectionRects[targetSection] : null;
+
   const handlePointerDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    const containerEl = containerRef.current;
+    if (!containerEl) return;
+    const containerRect = containerEl.getBoundingClientRect();
+
+    // Map drag deltas to the exact reference box:
+    // - Floating: the scaled viewport (containerRect)
+    // - Section: the real section bounding rect reported by the live iframe (scaled to preview)
+    const refW = activeSectionRect ? activeSectionRect.width * scale : containerRect.width;
+    const refH = activeSectionRect ? activeSectionRect.height * scale : containerRect.height;
+
     setIsDragging(true);
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
       origX: posX,
       origY: posY,
-      rectW: rect.width,
-      rectH: rect.height,
+      refW: Math.max(50, refW),
+      refH: Math.max(50, refH),
     };
 
     const handleMove = (moveEvent) => {
       if (!dragRef.current) return;
-      const dxPct = ((moveEvent.clientX - dragRef.current.startX) / dragRef.current.rectW) * 100;
-      const dyPct = ((moveEvent.clientY - dragRef.current.startY) / dragRef.current.rectH) * 100;
-      const nextX = Math.max(0, Math.min(92, Math.round((dragRef.current.origX + dxPct) * 10) / 10));
-      const nextY = Math.max(0, Math.min(92, Math.round((dragRef.current.origY + dyPct) * 10) / 10));
+      const dxPct = ((moveEvent.clientX - dragRef.current.startX) / dragRef.current.refW) * 100;
+      const dyPct = ((moveEvent.clientY - dragRef.current.startY) / dragRef.current.refH) * 100;
+      const nextX = Math.max(0, Math.min(95, Math.round((dragRef.current.origX + dxPct) * 10) / 10));
+      const nextY = Math.max(0, Math.min(95, Math.round((dragRef.current.origY + dyPct) * 10) / 10));
       commitPatch({ posX: nextX, posY: nextY });
     };
 
@@ -187,7 +256,16 @@ export default function PageWidgetPreview() {
 
   const sectionOptions = previewPage === 'products' ? PRODUCT_SECTIONS : HOME_SECTIONS;
   const routeHash = previewPage === 'products' ? '/#/products' : '/#/';
-  const iframeSrc = `${baseUrl}${routeHash}`;
+  const iframeSrc = `${baseUrl}/?widgetPreview=1${routeHash}`;
+
+  // Compute where the drag handle sits inside the scaled preview container
+  const handleLeftPx = activeSectionRect
+    ? (activeSectionRect.left + (activeSectionRect.width * posX) / 100) * scale
+    : undefined;
+  const handleTopPx = activeSectionRect
+    ? (activeSectionRect.top + (activeSectionRect.height * posY) / 100) * scale
+    : undefined;
+  const showDomRenderedMedia = bridgeReady && Boolean(mediaUrl);
 
   return (
     <div
@@ -290,7 +368,10 @@ export default function PageWidgetPreview() {
         </button>
         <button
           type="button"
-          onClick={() => setReloadKey((k) => k + 1)}
+          onClick={() => {
+            setBridgeReady(false);
+            setReloadKey((k) => k + 1);
+          }}
           style={{
             padding: '5px 9px',
             borderRadius: 6,
@@ -326,7 +407,10 @@ export default function PageWidgetPreview() {
             <button
               key={pg}
               type="button"
-              onClick={() => setPreviewPage(pg)}
+              onClick={() => {
+                setBridgeReady(false);
+                setPreviewPage(pg);
+              }}
               style={{
                 padding: '4px 10px',
                 borderRadius: 6,
@@ -422,7 +506,7 @@ export default function PageWidgetPreview() {
         </div>
       </div>
 
-      {/* Scaled 1440x760 Live Website Canvas */}
+      {/* Scaled 1440x810 Live Website Canvas */}
       <div
         ref={containerRef}
         style={{
@@ -437,6 +521,7 @@ export default function PageWidgetPreview() {
         }}
       >
         <iframe
+          ref={iframeRef}
           key={`${iframeSrc}-${reloadKey}`}
           src={iframeSrc}
           title="Live Website Desktop Preview"
@@ -451,62 +536,64 @@ export default function PageWidgetPreview() {
           }}
         />
 
-        {/* Draggable Sticker / Video Widget */}
+        {/* Drag Handle (syncs 1:1 with live DOM sticker when bridgeReady is active) */}
         <div
           onPointerDown={handlePointerDown}
           title="Drag to position on Desktop screen"
           style={{
             position: 'absolute',
-            left: `${posX}%`,
-            top: `${posY}%`,
+            left: handleLeftPx !== undefined ? `${handleLeftPx}px` : `${posX}%`,
+            top: handleTopPx !== undefined ? `${handleTopPx}px` : `${posY}%`,
             width: Math.max(28, widthPx * scale),
+            minHeight: showDomRenderedMedia ? Math.max(28, widthPx * scale * 0.65) : undefined,
             transform: `rotate(${rotation}deg)`,
             transformOrigin: 'center center',
             cursor: isDragging ? 'grabbing' : 'grab',
             pointerEvents: 'auto',
             zIndex: 20,
-            border: '2px dashed #E09F3E',
+            border: showDomRenderedMedia ? '2px dashed transparent' : '2px dashed #E09F3E',
             borderRadius: 10,
             padding: 2,
-            backgroundColor: mediaUrl ? 'transparent' : 'rgba(224,159,62,0.18)',
+            backgroundColor: showDomRenderedMedia || mediaUrl ? 'transparent' : 'rgba(224,159,62,0.18)',
           }}
         >
-          {mediaUrl ? (
-            widgetType === 'video' ? (
-              <video
-                src={mediaUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
-                style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block', pointerEvents: 'none' }}
-              />
+          {!showDomRenderedMedia &&
+            (mediaUrl ? (
+              widgetType === 'video' ? (
+                <video
+                  src={mediaUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block', pointerEvents: 'none' }}
+                />
+              ) : (
+                <img
+                  src={mediaUrl}
+                  alt={doc.title || 'Sticker preview'}
+                  style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain', pointerEvents: 'none' }}
+                />
+              )
             ) : (
-              <img
-                src={mediaUrl}
-                alt={doc.title || 'Sticker preview'}
-                style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain', pointerEvents: 'none' }}
-              />
-            )
-          ) : (
-            <div
-              style={{
-                padding: '12px 8px',
-                textAlign: 'center',
-                fontSize: 11,
-                fontWeight: 700,
-                color: '#9A6B1E',
-              }}
-            >
-              {widgetType === 'video' ? 'Upload Video' : 'Upload Sticker'}
-            </div>
-          )}
+              <div
+                style={{
+                  padding: '12px 8px',
+                  textAlign: 'center',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: '#9A6B1E',
+                }}
+              >
+                {widgetType === 'video' ? 'Upload Video' : 'Upload Sticker'}
+              </div>
+            ))}
         </div>
       </div>
 
       <div style={{ fontSize: 12, color: '#64748B', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <span>
-          Showing live site: <code>{iframeSrc}</code> — scroll the live page freely and drag the sticker anytime.
+          {bridgeReady ? '1:1 Live DOM sync active' : 'Preview'} — <code>{iframeSrc}</code>
         </span>
         <span>
           Position: X = <strong>{posX}%</strong>, Y = <strong>{posY}%</strong> ({placementMode === 'floating' ? 'Floating' : `Section: ${targetSection}`})
