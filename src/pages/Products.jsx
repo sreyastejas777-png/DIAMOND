@@ -4,7 +4,10 @@ import { motion } from 'framer-motion';
 import { Shield, Sparkles, Thermometer, Battery, MapPin, FileDown } from 'lucide-react';
 import { client, urlFor } from '../sanityClient';
 import { downloadProductPdf } from '../utils/generateProductPdf';
+import { usePageWidgets, PageWidgetLayer } from '../components/PageWidgetsOverlay';
+
 export default function Products() {
+  const pageWidgets = usePageWidgets('products');
   const [products, setProducts] = useState([]);
   const [whatsappDigits, setWhatsappDigits] = useState('919999999999');
   const [loading, setLoading] = useState(true);
@@ -56,10 +59,12 @@ export default function Products() {
   }
 
   return (
-    <div className="w-full py-16 px-6 md:px-12 bg-bg transition-colors duration-300">
+    <div className="relative w-full py-16 px-6 md:px-12 bg-bg transition-colors duration-300">
+      <PageWidgetLayer widgets={pageWidgets} mode="floating" />
       <div className="max-w-[1440px] min-[1600px]:max-w-[98vw] mx-auto flex flex-col gap-12">
         {/* Header */}
-        <div className="text-center max-w-[800px] mx-auto flex flex-col gap-4">
+        <div className="relative text-center max-w-[800px] mx-auto flex flex-col gap-4">
+          <PageWidgetLayer widgets={pageWidgets} mode="section" section="catalogHeader" />
           <h1 className="text-4xl md:text-6xl font-black font-outfit leading-tight tracking-tight pb-1">
             <span className="block text-primary-text">INNOVA TECH</span>
             <span className="block bg-gradient-to-r from-[#C48E28] via-accent to-secondary bg-clip-text text-transparent">
@@ -72,7 +77,8 @@ export default function Products() {
         </div>
 
         {/* Catalog List */}
-        <div className="flex flex-col gap-12">
+        <div className="relative flex flex-col gap-12">
+          <PageWidgetLayer widgets={pageWidgets} mode="section" section="catalogList" />
           {products.map((product, idx) => (
             <motion.div
               key={product._id}

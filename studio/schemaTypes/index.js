@@ -7,6 +7,7 @@ import contactInfo from './contactInfo'
 import legalPages from './legalPages'
 import homeHero from './homeHero'
 import teamMember from './teamMember'
+import pageWidget from './pageWidget'
 
 export const schemaTypes = [
   product,
@@ -18,4 +19,5 @@ export const schemaTypes = [
   legalPages,
   homeHero,
   teamMember,
+  pageWidget,
 ]
