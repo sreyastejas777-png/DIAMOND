@@ -63,6 +63,16 @@ export default function PageWidgetPreview() {
   const savedPosY = typeof doc.posY === 'number' ? doc.posY : 20;
   const savedPageY = typeof doc.pageY === 'number' ? doc.pageY : 220;
 
+  useEffect(() => {
+    if (!dragDraft || isDragging) return;
+    if (
+      dragDraft.posX === savedPosX &&
+      (placementMode === 'page' ? dragDraft.pageY === savedPageY : dragDraft.posY === savedPosY)
+    ) {
+      setDragDraft(null);
+    }
+  }, [dragDraft, isDragging, savedPosX, savedPosY, savedPageY, placementMode]);
+
   const posX = dragDraft ? dragDraft.posX : savedPosX;
   const posY = dragDraft ? dragDraft.posY : savedPosY;
   const pageY = dragDraft ? dragDraft.pageY : savedPageY;
@@ -260,13 +270,14 @@ export default function PageWidgetPreview() {
       const latest = dragRef.current?.latest;
       dragRef.current = null;
       setIsDragging(false);
-      setDragDraft(null);
       if (latest) {
         if (placementMode === 'page') {
           commitPatch({ posX: latest.posX, pageY: latest.pageY });
         } else {
           commitPatch({ posX: latest.posX, posY: latest.posY });
         }
+      } else {
+        setDragDraft(null);
       }
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
