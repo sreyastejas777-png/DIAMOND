@@ -405,8 +405,7 @@ export default function Home() {
         ref={heroRef}
         className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-14"
       >
-        <PageWidgetLayer widgets={pageWidgets} mode="floating" />
-        <PageWidgetLayer widgets={pageWidgets} mode="section" section="hero" />
+        <PageWidgetLayer widgets={pageWidgets} />
         {/* Warm white base */}
         <div className="absolute inset-0 bg-[#faf8f5] dark:bg-[#111113] -z-40" />
 
@@ -752,7 +751,6 @@ export default function Home() {
         ref={statsRef}
         className="relative z-10 w-full max-w-[1600px] min-[1600px]:max-w-[98vw] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 pt-8 sm:pt-12 pb-4 sm:pb-6 overflow-hidden"
       >
-        <PageWidgetLayer widgets={pageWidgets} mode="section" section="stats" />
         {/* Subtle Ambient Golden Bloom */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(circle,rgba(184,133,15,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
@@ -825,7 +823,6 @@ export default function Home() {
 
       {/* APPLICATIONS */}
       <section className="relative mx-auto flex min-h-[100svh] min-[1600px]:min-h-0 w-full max-w-[1600px] min-[1600px]:max-w-[98vw] flex-col justify-center px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-12 py-8 sm:py-10">
-        <PageWidgetLayer widgets={pageWidgets} mode="section" section="applications" />
         <SectionHeading
           eyebrow="Built to Dry Anything"
           title="Featured Crops and Applications"
@@ -872,12 +869,10 @@ export default function Home() {
 
       {/* MACHINE OVERVIEW */}
       <div className="relative bg-white/40 dark:bg-white/[0.01]">
-        <PageWidgetLayer widgets={pageWidgets} mode="section" section="machine" />
         <MachineOverview />
       </div>
       {/* TESTIMONIALS & FAQ PARALLAX CONTAINER */}
       <div ref={testiFaqSectionRef} className="relative overflow-hidden transform-gpu">
-        <PageWidgetLayer widgets={pageWidgets} mode="section" section="testimonials" />
         {/* Ambient Parallax Background Layer */}
         <motion.div
           style={{ y: parallaxBlobY1, rotate: parallaxRotate }}

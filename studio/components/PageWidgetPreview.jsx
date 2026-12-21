@@ -7,19 +7,6 @@ const LIVE_DEFAULT_URL = 'https://sreyastejas777-png.github.io/DIAMOND';
 const LOCAL_DEFAULT_URL = 'http://localhost:5173';
 const STORAGE_KEY = 'innova_widget_preview_base_url';
 
-const HOME_SECTIONS = [
-  { value: 'hero', label: 'Hero Banner' },
-  { value: 'stats', label: 'Stats & Why Choose Us' },
-  { value: 'applications', label: 'Featured Crops' },
-  { value: 'machine', label: 'Machine Overview' },
-  { value: 'testimonials', label: 'Testimonials & FAQ' },
-];
-
-const PRODUCT_SECTIONS = [
-  { value: 'catalogHeader', label: 'Catalog Header' },
-  { value: 'catalogList', label: 'Product Cards' },
-];
-
 function getInitialBaseUrl() {
   if (typeof window === 'undefined') return LIVE_DEFAULT_URL;
   try {
@@ -51,16 +38,15 @@ export default function PageWidgetPreview() {
   const [isDragging, setIsDragging] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [bridgeReady, setBridgeReady] = useState(false);
-  const [sectionRects, setSectionRects] = useState({});
+  const [iframeScrollY, setIframeScrollY] = useState(0);
 
   const targetPage = doc.targetPage || 'home';
   const widgetType = doc.widgetType || 'sticker';
-  const placementMode = doc.placementMode || 'floating';
-  const targetSection =
-    doc.targetSection || (previewPage === 'products' ? 'catalogHeader' : 'hero');
+  const placementMode = doc.placementMode === 'page' ? 'page' : 'floating';
 
   const posX = typeof doc.posX === 'number' ? doc.posX : 82;
   const posY = typeof doc.posY === 'number' ? doc.posY : 20;
+  const pageY = typeof doc.pageY === 'number' ? doc.pageY : 220;
   const widthPx = typeof doc.widthPx === 'number' ? doc.widthPx : 160;
   const rotation = typeof doc.rotation === 'number' ? doc.rotation : 0;
 
@@ -137,23 +123,21 @@ export default function PageWidgetPreview() {
     };
   }, [widgetType, stickerRef, videoRef, externalVideoUrl, client]);
 
-  // Listen for live-site preview bridge messages (section rects & ready signal)
   useEffect(() => {
     const onMessage = (event) => {
       const msg = event?.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'INNOVA_PREVIEW_READY') {
         setBridgeReady(true);
-      } else if (msg.type === 'INNOVA_SECTION_RECT' && msg.section && msg.rect) {
+      } else if (msg.type === 'INNOVA_SCROLL_STATE' && typeof msg.scrollY === 'number') {
         setBridgeReady(true);
-        setSectionRects((prev) => ({ ...prev, [msg.section]: msg.rect }));
+        setIframeScrollY(msg.scrollY);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  // Push live sticker state into the real website iframe so it renders 1:1 in DOM
   useEffect(() => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
@@ -167,9 +151,9 @@ export default function PageWidgetPreview() {
           widgetType,
           previewMediaUrl: mediaUrl,
           placementMode,
-          targetSection,
           posX,
           posY,
+          pageY,
           widthPx,
           rotation,
         },
@@ -184,9 +168,9 @@ export default function PageWidgetPreview() {
     widgetType,
     mediaUrl,
     placementMode,
-    targetSection,
     posX,
     posY,
+    pageY,
     widthPx,
     rotation,
   ]);
@@ -196,6 +180,7 @@ export default function PageWidgetPreview() {
     setBaseUrl(cleaned);
     setUrlDraft(cleaned);
     setBridgeReady(false);
+    setIframeScrollY(0);
     try {
       window.localStorage.setItem(STORAGE_KEY, cleaned);
     } catch {
@@ -209,8 +194,6 @@ export default function PageWidgetPreview() {
     patch.execute([{ set: fields }]);
   };
 
-  const activeSectionRect = placementMode === 'section' ? sectionRects[targetSection] : null;
-
   const handlePointerDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -218,29 +201,31 @@ export default function PageWidgetPreview() {
     if (!containerEl) return;
     const containerRect = containerEl.getBoundingClientRect();
 
-    // Map drag deltas to the exact reference box:
-    // - Floating: the scaled viewport (containerRect)
-    // - Section: the real section bounding rect reported by the live iframe (scaled to preview)
-    const refW = activeSectionRect ? activeSectionRect.width * scale : containerRect.width;
-    const refH = activeSectionRect ? activeSectionRect.height * scale : containerRect.height;
-
     setIsDragging(true);
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
       origX: posX,
       origY: posY,
-      refW: Math.max(50, refW),
-      refH: Math.max(50, refH),
+      origPageY: pageY,
+      rectW: containerRect.width,
+      rectH: containerRect.height,
     };
 
     const handleMove = (moveEvent) => {
       if (!dragRef.current) return;
-      const dxPct = ((moveEvent.clientX - dragRef.current.startX) / dragRef.current.refW) * 100;
-      const dyPct = ((moveEvent.clientY - dragRef.current.startY) / dragRef.current.refH) * 100;
+      const dxPct = ((moveEvent.clientX - dragRef.current.startX) / dragRef.current.rectW) * 100;
       const nextX = Math.max(0, Math.min(95, Math.round((dragRef.current.origX + dxPct) * 10) / 10));
-      const nextY = Math.max(0, Math.min(95, Math.round((dragRef.current.origY + dyPct) * 10) / 10));
-      commitPatch({ posX: nextX, posY: nextY });
+
+      if (placementMode === 'page') {
+        const dyPx = (moveEvent.clientY - dragRef.current.startY) / scale;
+        const nextPageY = Math.max(0, Math.round(dragRef.current.origPageY + dyPx));
+        commitPatch({ posX: nextX, pageY: nextPageY });
+      } else {
+        const dyPct = ((moveEvent.clientY - dragRef.current.startY) / dragRef.current.rectH) * 100;
+        const nextY = Math.max(0, Math.min(95, Math.round((dragRef.current.origY + dyPct) * 10) / 10));
+        commitPatch({ posX: nextX, posY: nextY });
+      }
     };
 
     const handleUp = () => {
@@ -254,18 +239,12 @@ export default function PageWidgetPreview() {
     window.addEventListener('pointerup', handleUp);
   };
 
-  const sectionOptions = previewPage === 'products' ? PRODUCT_SECTIONS : HOME_SECTIONS;
   const routeHash = previewPage === 'products' ? '/#/products' : '/#/';
   const iframeSrc = `${baseUrl}/?widgetPreview=1${routeHash}`;
-
-  // Compute where the drag handle sits inside the scaled preview container
-  const handleLeftPx = activeSectionRect
-    ? (activeSectionRect.left + (activeSectionRect.width * posX) / 100) * scale
-    : undefined;
-  const handleTopPx = activeSectionRect
-    ? (activeSectionRect.top + (activeSectionRect.height * posY) / 100) * scale
-    : undefined;
   const showDomRenderedMedia = bridgeReady && Boolean(mediaUrl);
+
+  const handleTopCss =
+    placementMode === 'page' ? `${(pageY - iframeScrollY) * scale}px` : `${posY}%`;
 
   return (
     <div
@@ -409,6 +388,7 @@ export default function PageWidgetPreview() {
               type="button"
               onClick={() => {
                 setBridgeReady(false);
+                setIframeScrollY(0);
                 setPreviewPage(pg);
               }}
               style={{
@@ -425,25 +405,24 @@ export default function PageWidgetPreview() {
             </button>
           ))}
 
-          {placementMode === 'section' && (
-            <select
-              value={targetSection}
-              onChange={(e) => commitPatch({ targetSection: e.target.value })}
+          {placementMode === 'page' && (
+            <button
+              type="button"
+              onClick={() =>
+                commitPatch({ posX: 78, pageY: Math.max(0, Math.round(iframeScrollY + 140)) })
+              }
               style={{
-                padding: '4px 8px',
+                padding: '5px 10px',
                 borderRadius: 6,
-                border: '1px solid #CBD5E1',
-                backgroundColor: '#FFFFFF',
-                fontSize: 12,
-                fontWeight: 600,
+                border: 'none',
+                backgroundColor: '#E09F3E',
+                color: '#0F172A',
+                fontWeight: 700,
+                cursor: 'pointer',
               }}
             >
-              {sectionOptions.map((s) => (
-                <option key={s.value} value={s.value}>
-                  Section: {s.label}
-                </option>
-              ))}
-            </select>
+              Place Here (Current View)
+            </button>
           )}
 
           <button
@@ -490,7 +469,7 @@ export default function PageWidgetPreview() {
 
           <button
             type="button"
-            onClick={() => commitPatch({ posX: 82, posY: 20, widthPx: 160, rotation: 0 })}
+            onClick={() => commitPatch({ posX: 82, posY: 20, pageY: 220, widthPx: 160, rotation: 0 })}
             style={{
               padding: '4px 10px',
               borderRadius: 6,
@@ -536,14 +515,14 @@ export default function PageWidgetPreview() {
           }}
         />
 
-        {/* Drag Handle (syncs 1:1 with live DOM sticker when bridgeReady is active) */}
+        {/* Drag Handle (syncs 1:1 with live DOM sticker) */}
         <div
           onPointerDown={handlePointerDown}
           title="Drag to position on Desktop screen"
           style={{
             position: 'absolute',
-            left: handleLeftPx !== undefined ? `${handleLeftPx}px` : `${posX}%`,
-            top: handleTopPx !== undefined ? `${handleTopPx}px` : `${posY}%`,
+            left: `${posX}%`,
+            top: handleTopCss,
             width: Math.max(28, widthPx * scale),
             minHeight: showDomRenderedMedia ? Math.max(28, widthPx * scale * 0.65) : undefined,
             transform: `rotate(${rotation}deg)`,
@@ -593,10 +572,20 @@ export default function PageWidgetPreview() {
 
       <div style={{ fontSize: 12, color: '#64748B', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <span>
-          {bridgeReady ? '1:1 Live DOM sync active' : 'Preview'} — <code>{iframeSrc}</code>
+          {bridgeReady ? '1:1 Live DOM sync active' : 'Preview'} — scroll anywhere and click{' '}
+          <strong>Place Here (Current View)</strong> or drag directly.
         </span>
         <span>
-          Position: X = <strong>{posX}%</strong>, Y = <strong>{posY}%</strong> ({placementMode === 'floating' ? 'Floating' : `Section: ${targetSection}`})
+          Position: X = <strong>{posX}%</strong>,{' '}
+          {placementMode === 'page' ? (
+            <>
+              Page Y = <strong>{pageY}px</strong> (Attached to Page)
+            </>
+          ) : (
+            <>
+              Screen Y = <strong>{posY}%</strong> (Floating)
+            </>
+          )}
         </span>
       </div>
     </div>

@@ -40,9 +40,9 @@ export function usePageWidgets(page) {
           stickerImage,
           "videoUrl": coalesce(videoFile.asset->url, externalVideoUrl),
           placementMode,
-          targetSection,
           posX,
           posY,
+          pageY,
           widthPx,
           rotation,
           linkUrl,
@@ -78,7 +78,22 @@ export function usePageWidgets(page) {
     };
     window.addEventListener('message', onMessage);
     window.parent?.postMessage({ type: 'INNOVA_PREVIEW_READY', page }, '*');
-    return () => window.removeEventListener('message', onMessage);
+
+    const sendScroll = () => {
+      window.parent?.postMessage(
+        {
+          type: 'INNOVA_SCROLL_STATE',
+          scrollY: window.scrollY || window.pageYOffset || 0,
+        },
+        '*'
+      );
+    };
+    sendScroll();
+    window.addEventListener('scroll', sendScroll, { passive: true });
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('scroll', sendScroll);
+    };
   }, [page]);
 
   if (!previewWidget) return widgets;
@@ -98,11 +113,12 @@ function WidgetItem({ widget, onDismiss, isFloating }) {
   if (!stickerSrc && !videoSrc) return null;
 
   const leftPct = typeof widget.posX === 'number' ? widget.posX : 82;
-  const topPct = typeof widget.posY === 'number' ? widget.posY : 20;
+  const topVal = isFloating
+    ? `${typeof widget.posY === 'number' ? widget.posY : 20}%`
+    : `${typeof widget.pageY === 'number' ? widget.pageY : 220}px`;
   const widthPx = typeof widget.widthPx === 'number' ? widget.widthPx : 160;
   const rotation = typeof widget.rotation === 'number' ? widget.rotation : 0;
 
-  // Scale width proportionally to 1440px desktop reference so relative screen placement stays consistent
   const responsiveWidth = `${(widthPx / 1440) * 100}vw`;
 
   const mediaNode = isVideo ? (
@@ -147,7 +163,7 @@ function WidgetItem({ widget, onDismiss, isFloating }) {
       } ${widget._isLivePreview ? 'ring-2 ring-dashed ring-[#E09F3E] rounded-xl p-0.5' : ''}`}
       style={{
         left: `${leftPct}%`,
-        top: `${topPct}%`,
+        top: topVal,
         width: responsiveWidth,
         transform: `rotate(${rotation}deg)`,
         transformOrigin: 'center center',
@@ -172,48 +188,11 @@ function WidgetItem({ widget, onDismiss, isFloating }) {
   );
 }
 
-export function PageWidgetLayer({ widgets = [], mode = 'floating', section }) {
+export function PageWidgetLayer({ widgets = [] }) {
   const [dismissedIds, setDismissedIds] = useState([]);
 
-  // Report section bounding rect to Sanity preview iframe so section-mode dragging maps 1:1
-  useEffect(() => {
-    if (mode !== 'section' || !section || !isPreviewFrame()) return undefined;
-    let markerEl = document.querySelector(`[data-widget-section="${section}"]`);
-    const parentEl = markerEl?.parentElement;
-    if (!parentEl) return undefined;
-
-    const sendRect = () => {
-      const r = parentEl.getBoundingClientRect();
-      window.parent?.postMessage(
-        {
-          type: 'INNOVA_SECTION_RECT',
-          section,
-          rect: { left: r.left, top: r.top, width: r.width, height: r.height },
-        },
-        '*'
-      );
-    };
-
-    sendRect();
-    window.addEventListener('scroll', sendRect, { passive: true });
-    window.addEventListener('resize', sendRect);
-    const interval = setInterval(sendRect, 500);
-    return () => {
-      window.removeEventListener('scroll', sendRect);
-      window.removeEventListener('resize', sendRect);
-      clearInterval(interval);
-    };
-  }, [mode, section]);
-
-  const visible = widgets.filter((w) => {
-    if (dismissedIds.includes(w._id)) return false;
-    const wMode = w.placementMode || 'floating';
-    if (wMode !== mode) return false;
-    if (mode === 'section') {
-      return (w.targetSection || 'hero') === section;
-    }
-    return true;
-  });
+  const visible = widgets.filter((w) => !dismissedIds.includes(w._id));
+  if (visible.length === 0) return null;
 
   const handleDismiss = (id) => {
     setDismissedIds((prev) => [...prev, id]);
@@ -221,21 +200,18 @@ export function PageWidgetLayer({ widgets = [], mode = 'floating', section }) {
 
   const content = (
     <>
-      {mode === 'section' && section && (
-        <span data-widget-section={section} className="hidden" aria-hidden="true" />
-      )}
       {visible.map((widget) => (
         <WidgetItem
           key={widget._id}
           widget={widget}
-          isFloating={mode === 'floating'}
+          isFloating={(widget.placementMode || 'floating') === 'floating'}
           onDismiss={handleDismiss}
         />
       ))}
     </>
   );
 
-  if (mode === 'floating' && typeof document !== 'undefined') {
+  if (typeof document !== 'undefined') {
     return createPortal(content, document.body);
   }
 

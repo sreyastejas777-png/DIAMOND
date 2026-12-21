@@ -81,28 +81,10 @@ export default {
       options: {
         list: [
           { title: 'Floating on Screen (stays visible while scrolling)', value: 'floating' },
-          { title: 'Attached to Page Section (scrolls with that section)', value: 'section' },
+          { title: 'Attached to Page (scrolls with page anywhere)', value: 'page' },
         ],
         layout: 'radio',
       },
-    },
-    {
-      name: 'targetSection',
-      title: 'Target Section',
-      type: 'string',
-      initialValue: 'hero',
-      options: {
-        list: [
-          { title: 'Home — Hero Banner', value: 'hero' },
-          { title: 'Home — Stats & Why Choose Us', value: 'stats' },
-          { title: 'Home — Featured Crops', value: 'applications' },
-          { title: 'Home — Machine Overview', value: 'machine' },
-          { title: 'Home — Testimonials & FAQ', value: 'testimonials' },
-          { title: 'Products — Catalog Header', value: 'catalogHeader' },
-          { title: 'Products — Product Cards', value: 'catalogList' },
-        ],
-      },
-      hidden: ({ document }) => document?.placementMode !== 'section',
     },
     {
       name: 'livePreview',
@@ -119,10 +101,19 @@ export default {
     },
     {
       name: 'posY',
-      title: 'Vertical Position (% from top)',
+      title: 'Vertical Position (% from top — Floating mode)',
       type: 'number',
       initialValue: 20,
       validation: (Rule) => Rule.min(0).max(95),
+      hidden: ({ document }) => document?.placementMode === 'page',
+    },
+    {
+      name: 'pageY',
+      title: 'Page Vertical Position (px from top — Attached to Page mode)',
+      type: 'number',
+      initialValue: 220,
+      validation: (Rule) => Rule.min(0),
+      hidden: ({ document }) => document?.placementMode !== 'page',
     },
     {
       name: 'widthPx',
