@@ -3,6 +3,9 @@ import { useFormValue, useClient, useDocumentOperation } from 'sanity';
 
 const DESIGN_WIDTH = 1440;
 const DESIGN_HEIGHT = 760;
+const LIVE_DEFAULT_URL = 'https://sreyastejas777-png.github.io/DIAMOND';
+const LOCAL_DEFAULT_URL = 'http://localhost:5173';
+const STORAGE_KEY = 'innova_widget_preview_base_url';
 
 const HOME_SECTIONS = [
   { value: 'hero', label: 'Hero Banner' },
@@ -17,6 +20,18 @@ const PRODUCT_SECTIONS = [
   { value: 'catalogList', label: 'Product Cards' },
 ];
 
+function getInitialBaseUrl() {
+  if (typeof window === 'undefined') return LIVE_DEFAULT_URL;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved) return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' ? LOCAL_DEFAULT_URL : LIVE_DEFAULT_URL;
+}
+
 export default function PageWidgetPreview() {
   const doc = useFormValue([]) || {};
   const rawId = (doc._id || '').replace(/^drafts\./, '');
@@ -28,6 +43,11 @@ export default function PageWidgetPreview() {
   const [scale, setScale] = useState(0.45);
   const [previewPage, setPreviewPage] = useState('home');
   const [mediaUrl, setMediaUrl] = useState('');
+  const [baseUrl, setBaseUrl] = useState(getInitialBaseUrl);
+  const [urlDraft, setUrlDraft] = useState(getInitialBaseUrl);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const targetPage = doc.targetPage || 'home';
   const widgetType = doc.widgetType || 'sticker';
@@ -57,7 +77,16 @@ export default function PageWidgetPreview() {
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen]);
 
   const stickerRef = doc?.stickerImage?.asset?._ref;
   const videoRef = doc?.videoFile?.asset?._ref;
@@ -104,6 +133,18 @@ export default function PageWidgetPreview() {
     };
   }, [widgetType, stickerRef, videoRef, externalVideoUrl, client]);
 
+  const applyBaseUrl = (next) => {
+    const cleaned = (next || '').trim().replace(/\/+$/, '') || LIVE_DEFAULT_URL;
+    setBaseUrl(cleaned);
+    setUrlDraft(cleaned);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, cleaned);
+    } catch {
+      // Ignore storage errors
+    }
+    setReloadKey((k) => k + 1);
+  };
+
   const commitPatch = (fields) => {
     if (!patch) return;
     patch.execute([{ set: fields }]);
@@ -114,6 +155,7 @@ export default function PageWidgetPreview() {
     e.stopPropagation();
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
+    setIsDragging(true);
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -134,6 +176,7 @@ export default function PageWidgetPreview() {
 
     const handleUp = () => {
       dragRef.current = null;
+      setIsDragging(false);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
@@ -143,9 +186,125 @@ export default function PageWidgetPreview() {
   };
 
   const sectionOptions = previewPage === 'products' ? PRODUCT_SECTIONS : HOME_SECTIONS;
+  const routeHash = previewPage === 'products' ? '/#/products' : '/#/';
+  const iframeSrc = `${baseUrl}${routeHash}`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div
+      style={
+        isFullscreen
+          ? {
+              position: 'fixed',
+              inset: 0,
+              zIndex: 99999,
+              backgroundColor: '#FFFFFF',
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              overflow: 'auto',
+            }
+          : { display: 'flex', flexDirection: 'column', gap: 10 }
+      }
+    >
+      {/* Live Website URL Bar */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 8,
+          padding: '8px 12px',
+          borderRadius: 10,
+          backgroundColor: '#F1F5F9',
+          border: '1px solid #CBD5E1',
+          fontSize: 12,
+        }}
+      >
+        <strong style={{ color: '#0F172A' }}>Live Website URL:</strong>
+        <input
+          type="url"
+          value={urlDraft}
+          onChange={(e) => setUrlDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              applyBaseUrl(urlDraft);
+            }
+          }}
+          placeholder="https://yourdomain.com"
+          style={{
+            flex: 1,
+            minWidth: 200,
+            padding: '5px 8px',
+            borderRadius: 6,
+            border: '1px solid #CBD5E1',
+            backgroundColor: '#FFFFFF',
+            fontSize: 12,
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => applyBaseUrl(urlDraft)}
+          style={{
+            padding: '5px 10px',
+            borderRadius: 6,
+            border: 'none',
+            backgroundColor: '#153B2E',
+            color: '#FFFFFF',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Load URL
+        </button>
+        <button
+          type="button"
+          onClick={() => applyBaseUrl(LIVE_DEFAULT_URL)}
+          style={{
+            padding: '5px 9px',
+            borderRadius: 6,
+            border: '1px solid #CBD5E1',
+            backgroundColor: baseUrl === LIVE_DEFAULT_URL ? '#E09F3E' : '#FFFFFF',
+            color: '#0F172A',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          GitHub Live
+        </button>
+        <button
+          type="button"
+          onClick={() => applyBaseUrl(LOCAL_DEFAULT_URL)}
+          style={{
+            padding: '5px 9px',
+            borderRadius: 6,
+            border: '1px solid #CBD5E1',
+            backgroundColor: baseUrl === LOCAL_DEFAULT_URL ? '#E09F3E' : '#FFFFFF',
+            color: '#0F172A',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Localhost
+        </button>
+        <button
+          type="button"
+          onClick={() => setReloadKey((k) => k + 1)}
+          style={{
+            padding: '5px 9px',
+            borderRadius: 6,
+            border: '1px solid #CBD5E1',
+            backgroundColor: '#FFFFFF',
+            color: '#334155',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Refresh
+        </button>
+      </div>
+
       {/* Top Controls Bar */}
       <div
         style={{
@@ -162,7 +321,7 @@ export default function PageWidgetPreview() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <strong style={{ color: '#0F172A' }}>Desktop Preview:</strong>
+          <strong style={{ color: '#0F172A' }}>Page:</strong>
           {['home', 'products'].map((pg) => (
             <button
               key={pg}
@@ -202,6 +361,22 @@ export default function PageWidgetPreview() {
               ))}
             </select>
           )}
+
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((v) => !v)}
+            style={{
+              padding: '5px 11px',
+              borderRadius: 6,
+              border: 'none',
+              backgroundColor: isFullscreen ? '#DC2626' : '#0F172A',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            {isFullscreen ? 'Exit Full Screen (Esc)' : 'Full Screen'}
+          </button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -247,7 +422,7 @@ export default function PageWidgetPreview() {
         </div>
       </div>
 
-      {/* Scaled 1440x760 Interactive Desktop Canvas */}
+      {/* Scaled 1440x760 Live Website Canvas */}
       <div
         ref={containerRef}
         style={{
@@ -261,138 +436,20 @@ export default function PageWidgetPreview() {
           userSelect: 'none',
         }}
       >
-        {/* Scaled Page Mockup Layer */}
-        <div
+        <iframe
+          key={`${iframeSrc}-${reloadKey}`}
+          src={iframeSrc}
+          title="Live Website Desktop Preview"
           style={{
             width: DESIGN_WIDTH,
             height: DESIGN_HEIGHT,
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
-            pointerEvents: 'none',
-            position: 'relative',
-            fontFamily: 'Roboto, Inter, sans-serif',
-            color: '#1C1C1C',
+            border: 'none',
+            pointerEvents: isDragging ? 'none' : 'auto',
+            backgroundColor: '#FEFAF1',
           }}
-        >
-          {/* Mock Desktop Navbar */}
-          <div
-            style={{
-              height: 80,
-              padding: '0 64px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottom: '1px solid rgba(28,28,28,0.08)',
-              backgroundColor: 'rgba(254,250,241,0.95)',
-            }}
-          >
-            <div style={{ fontWeight: 900, fontSize: 22, letterSpacing: 1 }}>
-              INNOVA <span style={{ color: '#E09F3E' }}>TECH</span>
-            </div>
-            <div style={{ display: 'flex', gap: 28, fontSize: 15, fontWeight: 600, color: '#4B5563' }}>
-              <span>Home</span>
-              <span>Products</span>
-              <span>Technology</span>
-              <span>Gallery</span>
-              <span>About Us</span>
-              <span>Contact</span>
-            </div>
-            <div
-              style={{
-                padding: '10px 22px',
-                borderRadius: 999,
-                backgroundColor: '#E09F3E',
-                color: '#1C1C1C',
-                fontWeight: 700,
-                fontSize: 14,
-              }}
-            >
-              Get Quote
-            </div>
-          </div>
-
-          {/* Mock Page Body */}
-          {previewPage === 'home' ? (
-            <div style={{ padding: '56px 72px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: DESIGN_HEIGHT - 80 }}>
-              <div style={{ maxWidth: 620 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 3, color: '#4B5563', textTransform: 'uppercase' }}>
-                  Industrial Food Dehydration — {targetSection.toUpperCase()}
-                </div>
-                <div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.05, marginTop: 16 }}>
-                  PRESERVE <span style={{ color: '#E09F3E' }}>MORE.</span>
-                  <br />
-                  WASTE LESS.
-                </div>
-                <p style={{ fontSize: 18, color: '#4B5563', marginTop: 18, lineHeight: 1.6 }}>
-                  Drag and drop your sticker or video widget anywhere on this desktop preview canvas.
-                </p>
-                <div style={{ display: 'flex', gap: 16, marginTop: 28 }}>
-                  <div style={{ padding: '14px 28px', borderRadius: 999, backgroundColor: '#E09F3E', fontWeight: 700 }}>
-                    Get a Quote
-                  </div>
-                  <div style={{ padding: '14px 28px', borderRadius: 999, border: '1.5px solid #1C1C1C', fontWeight: 700 }}>
-                    Explore Innova Tech
-                  </div>
-                </div>
-              </div>
-              <div
-                style={{
-                  width: 560,
-                  height: 440,
-                  borderRadius: 28,
-                  border: '2px dashed rgba(224,159,62,0.4)',
-                  backgroundColor: 'rgba(224,159,62,0.06)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#9A6B1E',
-                  fontWeight: 700,
-                  fontSize: 18,
-                }}
-              >
-                Desktop Home Section Area ({targetSection})
-              </div>
-            </div>
-          ) : (
-            <div style={{ padding: '44px 72px', height: DESIGN_HEIGHT - 80 }}>
-              <div style={{ textAlign: 'center', marginBottom: 36 }}>
-                <div style={{ fontSize: 44, fontWeight: 900 }}>
-                  INNOVA TECH <span style={{ color: '#E09F3E' }}>Product Catalog</span>
-                </div>
-                <div style={{ fontSize: 16, color: '#4B5563', marginTop: 8 }}>
-                  Desktop Products Page Preview ({targetSection})
-                </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
-                {['CALOR MEGA', 'CALOR PRO'].map((name) => (
-                  <div
-                    key={name}
-                    style={{
-                      height: 360,
-                      borderRadius: 24,
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid rgba(28,28,28,0.1)',
-                      padding: 28,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <div style={{ height: 180, borderRadius: 16, backgroundColor: '#F3EFE6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: '#78716C' }}>
-                      {name} Image
-                    </div>
-                    <div style={{ fontSize: 24, fontWeight: 800 }}>{name}</div>
-                    <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #D6D3D1', fontSize: 13, fontWeight: 700 }}>Download PDF</div>
-                      <div style={{ padding: '10px 16px', borderRadius: 8, backgroundColor: '#E09F3E', color: '#FFF', fontSize: 13, fontWeight: 700 }}>View Details</div>
-                      <div style={{ padding: '10px 16px', borderRadius: 8, backgroundColor: '#25D366', color: '#FFF', fontSize: 13, fontWeight: 700 }}>WhatsApp</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        />
 
         {/* Draggable Sticker / Video Widget */}
         <div
@@ -405,7 +462,8 @@ export default function PageWidgetPreview() {
             width: Math.max(28, widthPx * scale),
             transform: `rotate(${rotation}deg)`,
             transformOrigin: 'center center',
-            cursor: 'grab',
+            cursor: isDragging ? 'grabbing' : 'grab',
+            pointerEvents: 'auto',
             zIndex: 20,
             border: '2px dashed #E09F3E',
             borderRadius: 10,
@@ -446,9 +504,9 @@ export default function PageWidgetPreview() {
         </div>
       </div>
 
-      <div style={{ fontSize: 12, color: '#64748B', display: 'flex', justifyContent: 'space-between' }}>
+      <div style={{ fontSize: 12, color: '#64748B', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <span>
-          Tip: Drag the highlighted box above to place it anywhere on the screen.
+          Showing live site: <code>{iframeSrc}</code> — scroll the live page freely and drag the sticker anytime.
         </span>
         <span>
           Position: X = <strong>{posX}%</strong>, Y = <strong>{posY}%</strong> ({placementMode === 'floating' ? 'Floating' : `Section: ${targetSection}`})
