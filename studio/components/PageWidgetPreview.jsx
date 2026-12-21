@@ -442,6 +442,22 @@ export default function PageWidgetPreview() {
             </button>
           ))}
 
+          <span
+            style={{
+              padding: '4px 9px',
+              borderRadius: 999,
+              fontSize: 11,
+              fontWeight: 700,
+              backgroundColor: bridgeReady ? '#DCFCE7' : '#FEF3C7',
+              color: bridgeReady ? '#166534' : '#92400E',
+              border: `1px solid ${bridgeReady ? '#86EFAC' : '#FCD34D'}`,
+            }}
+          >
+            {bridgeReady
+              ? `● Live Sync Active (Scroll: ${Math.round(iframeScrollY)}px)`
+              : '● Sync Waiting — click Refresh or check URL'}
+          </span>
+
           {placementMode === 'page' && (
             <button
               type="button"
@@ -559,6 +575,9 @@ export default function PageWidgetPreview() {
           ref={iframeRef}
           key={`${iframeSrc}-${reloadKey}`}
           src={iframeSrc}
+          onLoad={() => {
+            iframeRef.current?.contentWindow?.postMessage({ type: 'INNOVA_PING' }, '*');
+          }}
           title="Live Website Desktop Preview"
           style={{
             width: designWidth,

@@ -66,6 +66,17 @@ export function usePageWidgets(page) {
 
   useEffect(() => {
     if (!isPreviewFrame()) return undefined;
+    const sendScroll = () => {
+      window.parent?.postMessage(
+        {
+          type: 'INNOVA_SCROLL_STATE',
+          scrollY: window.scrollY || window.pageYOffset || 0,
+          clientWidth: document.documentElement.clientWidth || window.innerWidth,
+        },
+        '*'
+      );
+    };
+
     const onMessage = (event) => {
       if (event?.data?.type === 'INNOVA_WIDGET_PREVIEW') {
         const payload = event.data.payload;
@@ -74,6 +85,16 @@ export function usePageWidgets(page) {
         } else {
           setPreviewWidget(null);
         }
+      } else if (event?.data?.type === 'INNOVA_PING') {
+        window.parent?.postMessage(
+          {
+            type: 'INNOVA_PREVIEW_READY',
+            page,
+            clientWidth: document.documentElement.clientWidth || window.innerWidth,
+          },
+          '*'
+        );
+        sendScroll();
       }
     };
     window.addEventListener('message', onMessage);
@@ -85,17 +106,6 @@ export function usePageWidgets(page) {
       },
       '*'
     );
-
-    const sendScroll = () => {
-      window.parent?.postMessage(
-        {
-          type: 'INNOVA_SCROLL_STATE',
-          scrollY: window.scrollY || window.pageYOffset || 0,
-          clientWidth: document.documentElement.clientWidth || window.innerWidth,
-        },
-        '*'
-      );
-    };
     sendScroll();
     window.addEventListener('scroll', sendScroll, { passive: true });
     return () => {
