@@ -1,11 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useFormValue, useClient, useDocumentOperation } from 'sanity';
 
-const DESIGN_WIDTH = 1440;
-const DESIGN_HEIGHT = 810;
+const DEFAULT_WIDTH = 1440;
+const DEFAULT_HEIGHT = 810;
 const LIVE_DEFAULT_URL = 'https://sreyastejas777-png.github.io/DIAMOND';
 const LOCAL_DEFAULT_URL = 'http://localhost:5173';
 const STORAGE_KEY = 'innova_widget_preview_base_url';
+
+function getScreenPresetDimensions(preset) {
+  if (preset === '1920x1080') return { width: 1920, height: 1080 };
+  if (preset === '1440x810') return { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
+  if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+    return { width: window.innerWidth, height: window.innerHeight };
+  }
+  return { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
+}
 
 function getInitialBaseUrl() {
   if (typeof window === 'undefined') return LIVE_DEFAULT_URL;
@@ -36,10 +45,15 @@ export default function PageWidgetPreview() {
   const [urlDraft, setUrlDraft] = useState(getInitialBaseUrl);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isHandleHovered, setIsHandleHovered] = useState(false);
   const [dragDraft, setDragDraft] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [bridgeReady, setBridgeReady] = useState(false);
   const [iframeScrollY, setIframeScrollY] = useState(0);
+  const [screenPreset, setScreenPreset] = useState('match'); // 'match' | '1440x810' | '1920x1080'
+  const [iframeClientWidth, setIframeClientWidth] = useState(null);
+
+  const { width: designWidth, height: designHeight } = getScreenPresetDimensions(screenPreset);
 
   const targetPage = doc.targetPage || 'home';
   const widgetType = doc.widgetType || 'sticker';
@@ -66,13 +80,13 @@ export default function PageWidgetPreview() {
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
     const updateScale = () => {
       const w = el.clientWidth;
-      if (w > 0) setScale(w / DESIGN_WIDTH);
+      if (w > 0) setScale(w / designWidth);
     };
     updateScale();
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [isFullscreen]);
+  }, [isFullscreen, designWidth]);
 
   useEffect(() => {
     if (!isFullscreen) return undefined;
@@ -134,9 +148,11 @@ export default function PageWidgetPreview() {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'INNOVA_PREVIEW_READY') {
         setBridgeReady(true);
+        if (typeof msg.clientWidth === 'number') setIframeClientWidth(msg.clientWidth);
       } else if (msg.type === 'INNOVA_SCROLL_STATE' && typeof msg.scrollY === 'number') {
         setBridgeReady(true);
         setIframeScrollY(msg.scrollY);
+        if (typeof msg.clientWidth === 'number') setIframeClientWidth(msg.clientWidth);
       }
     };
     window.addEventListener('message', onMessage);
@@ -206,6 +222,8 @@ export default function PageWidgetPreview() {
     if (!containerEl) return;
     const containerRect = containerEl.getBoundingClientRect();
 
+    const contentWidthPx = (iframeClientWidth || designWidth) * scale;
+
     setIsDragging(true);
     dragRef.current = {
       startX: e.clientX,
@@ -213,7 +231,7 @@ export default function PageWidgetPreview() {
       origX: posX,
       origY: posY,
       origPageY: pageY,
-      rectW: containerRect.width,
+      rectW: Math.max(50, contentWidthPx),
       rectH: containerRect.height,
       latest: { posX, posY, pageY },
     };
@@ -444,6 +462,25 @@ export default function PageWidgetPreview() {
             </button>
           )}
 
+          <select
+            value={screenPreset}
+            onChange={(e) => setScreenPreset(e.target.value)}
+            title="Preview Screen Resolution"
+            style={{
+              padding: '4px 8px',
+              borderRadius: 6,
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#FFFFFF',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#334155',
+            }}
+          >
+            <option value="match">Match My Screen ({designWidth}×{designHeight})</option>
+            <option value="1440x810">Desktop 1440×810</option>
+            <option value="1920x1080">Desktop 1920×1080</option>
+          </select>
+
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
@@ -504,13 +541,13 @@ export default function PageWidgetPreview() {
         </div>
       </div>
 
-      {/* Scaled 1440x810 Live Website Canvas */}
+      {/* Scaled Live Website Canvas */}
       <div
         ref={containerRef}
         style={{
           position: 'relative',
           width: '100%',
-          aspectRatio: `${DESIGN_WIDTH} / ${DESIGN_HEIGHT}`,
+          aspectRatio: `${designWidth} / ${designHeight}`,
           borderRadius: 12,
           overflow: 'hidden',
           border: '2px solid #CBD5E1',
@@ -524,8 +561,8 @@ export default function PageWidgetPreview() {
           src={iframeSrc}
           title="Live Website Desktop Preview"
           style={{
-            width: DESIGN_WIDTH,
-            height: DESIGN_HEIGHT,
+            width: designWidth,
+            height: designHeight,
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
             border: 'none',
@@ -537,19 +574,24 @@ export default function PageWidgetPreview() {
         {/* Drag Handle (syncs 1:1 with live DOM sticker) */}
         <div
           onPointerDown={handlePointerDown}
+          onMouseEnter={() => setIsHandleHovered(true)}
+          onMouseLeave={() => setIsHandleHovered(false)}
           title="Drag to position on Desktop screen"
           style={{
             position: 'absolute',
-            left: `${posX}%`,
+            left: `${((iframeClientWidth || designWidth) * scale * posX) / 100}px`,
             top: handleTopCss,
-            width: Math.max(28, widthPx * scale),
-            minHeight: showDomRenderedMedia ? Math.max(28, widthPx * scale * 0.65) : undefined,
+            width: Math.max(28, (widthPx / 1440) * designWidth * scale),
+            minHeight: showDomRenderedMedia ? Math.max(28, (widthPx / 1440) * designWidth * scale * 0.65) : undefined,
             transform: `rotate(${rotation}deg)`,
             transformOrigin: 'center center',
             cursor: isDragging ? 'grabbing' : 'grab',
             pointerEvents: 'auto',
             zIndex: 20,
-            border: showDomRenderedMedia ? '2px dashed transparent' : '2px dashed #E09F3E',
+            border:
+              !showDomRenderedMedia || isHandleHovered || isDragging
+                ? '2px dashed #E09F3E'
+                : '2px dashed transparent',
             borderRadius: 10,
             padding: 2,
             backgroundColor: showDomRenderedMedia || mediaUrl ? 'transparent' : 'rgba(224,159,62,0.18)',

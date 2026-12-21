@@ -77,13 +77,21 @@ export function usePageWidgets(page) {
       }
     };
     window.addEventListener('message', onMessage);
-    window.parent?.postMessage({ type: 'INNOVA_PREVIEW_READY', page }, '*');
+    window.parent?.postMessage(
+      {
+        type: 'INNOVA_PREVIEW_READY',
+        page,
+        clientWidth: document.documentElement.clientWidth || window.innerWidth,
+      },
+      '*'
+    );
 
     const sendScroll = () => {
       window.parent?.postMessage(
         {
           type: 'INNOVA_SCROLL_STATE',
           scrollY: window.scrollY || window.pageYOffset || 0,
+          clientWidth: document.documentElement.clientWidth || window.innerWidth,
         },
         '*'
       );
