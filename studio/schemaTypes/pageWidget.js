@@ -77,11 +77,11 @@ export default {
       name: 'placementMode',
       title: 'Placement Mode',
       type: 'string',
-      initialValue: 'floating',
+      initialValue: 'page',
       options: {
         list: [
-          { title: 'Floating on Screen (stays visible while scrolling)', value: 'floating' },
           { title: 'Attached to Page (scrolls with page anywhere)', value: 'page' },
+          { title: 'Floating on Screen (stays visible while scrolling)', value: 'floating' },
         ],
         layout: 'radio',
       },

@@ -204,7 +204,7 @@ export function PageWidgetLayer({ widgets = [] }) {
         <WidgetItem
           key={widget._id}
           widget={widget}
-          isFloating={(widget.placementMode || 'floating') === 'floating'}
+          isFloating={widget.placementMode === 'floating'}
           onDismiss={handleDismiss}
         />
       ))}

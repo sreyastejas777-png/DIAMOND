@@ -36,17 +36,22 @@ export default function PageWidgetPreview() {
   const [urlDraft, setUrlDraft] = useState(getInitialBaseUrl);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [dragDraft, setDragDraft] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [bridgeReady, setBridgeReady] = useState(false);
   const [iframeScrollY, setIframeScrollY] = useState(0);
 
   const targetPage = doc.targetPage || 'home';
   const widgetType = doc.widgetType || 'sticker';
-  const placementMode = doc.placementMode === 'page' ? 'page' : 'floating';
+  const placementMode = doc.placementMode === 'floating' ? 'floating' : 'page';
 
-  const posX = typeof doc.posX === 'number' ? doc.posX : 82;
-  const posY = typeof doc.posY === 'number' ? doc.posY : 20;
-  const pageY = typeof doc.pageY === 'number' ? doc.pageY : 220;
+  const savedPosX = typeof doc.posX === 'number' ? doc.posX : 82;
+  const savedPosY = typeof doc.posY === 'number' ? doc.posY : 20;
+  const savedPageY = typeof doc.pageY === 'number' ? doc.pageY : 220;
+
+  const posX = dragDraft ? dragDraft.posX : savedPosX;
+  const posY = dragDraft ? dragDraft.posY : savedPosY;
+  const pageY = dragDraft ? dragDraft.pageY : savedPageY;
   const widthPx = typeof doc.widthPx === 'number' ? doc.widthPx : 160;
   const rotation = typeof doc.rotation === 'number' ? doc.rotation : 0;
 
@@ -210,6 +215,7 @@ export default function PageWidgetPreview() {
       origPageY: pageY,
       rectW: containerRect.width,
       rectH: containerRect.height,
+      latest: { posX, posY, pageY },
     };
 
     const handleMove = (moveEvent) => {
@@ -220,17 +226,30 @@ export default function PageWidgetPreview() {
       if (placementMode === 'page') {
         const dyPx = (moveEvent.clientY - dragRef.current.startY) / scale;
         const nextPageY = Math.max(0, Math.round(dragRef.current.origPageY + dyPx));
-        commitPatch({ posX: nextX, pageY: nextPageY });
+        const nextState = { posX: nextX, posY: dragRef.current.origY, pageY: nextPageY };
+        dragRef.current.latest = nextState;
+        setDragDraft(nextState);
       } else {
         const dyPct = ((moveEvent.clientY - dragRef.current.startY) / dragRef.current.rectH) * 100;
         const nextY = Math.max(0, Math.min(95, Math.round((dragRef.current.origY + dyPct) * 10) / 10));
-        commitPatch({ posX: nextX, posY: nextY });
+        const nextState = { posX: nextX, posY: nextY, pageY: dragRef.current.origPageY };
+        dragRef.current.latest = nextState;
+        setDragDraft(nextState);
       }
     };
 
     const handleUp = () => {
+      const latest = dragRef.current?.latest;
       dragRef.current = null;
       setIsDragging(false);
+      setDragDraft(null);
+      if (latest) {
+        if (placementMode === 'page') {
+          commitPatch({ posX: latest.posX, pageY: latest.pageY });
+        } else {
+          commitPatch({ posX: latest.posX, posY: latest.posY });
+        }
+      }
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
