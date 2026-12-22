@@ -68,6 +68,7 @@ export default function About() {
   // Parallax transforms for sections
   const yHero = useTransform(scrollY, [0, 1000], [0, 40]);
   const yVision = useTransform(scrollY, [0, 1500], [0, -60]);
+  const heroOpacity = useTransform(scrollY, [700, 1000], [1, 0]);
   const yStructure = useTransform(scrollY, [0, 2000], [0, 50]);
   const ySpecs = useTransform(scrollY, [0, 2500], [0, -40]);
   
@@ -99,7 +100,10 @@ export default function About() {
       <div className="w-full relative z-10 flex flex-col">
         
         {/* 1. HERO & COMPANY PROFILE (Static Base) */}
-        <div className="fixed top-0 left-0 right-0 w-full h-screen flex items-center justify-center px-4 z-0 pointer-events-none pb-20">
+        <motion.div
+          style={{ opacity: heroOpacity }}
+          className="fixed top-0 left-0 right-0 w-full h-screen flex items-center justify-center px-4 z-0 pointer-events-none pb-20"
+        >
           <motion.div 
             className="flex flex-col gap-3 text-center w-full max-w-sm mx-auto pointer-events-auto"
             {...fadeUp}
@@ -148,7 +152,7 @@ export default function About() {
             </motion.div>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* OVERLAPPING DRAWER (Slides over Hero) */}
       <div className="relative z-20 w-full bg-bg shadow-[0_-15px_40px_rgba(0,0,0,0.3)] rounded-t-[40px] border-t border-accent/20 pt-6 pb-32 px-4 mt-[85vh] snap-start scroll-mt-20">
