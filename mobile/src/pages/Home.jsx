@@ -6,6 +6,7 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import { FaArrowRight, FaPlayCircle, FaChevronDown, FaCheckCircle, FaThermometerHalf, FaAward, FaShieldAlt } from 'react-icons/fa';
+import { client } from '../sanityClient';
 import Button from '../components/Button';
 import SectionHeading from '../components/SectionHeading';
 import StatCard from '../components/StatCard';
@@ -34,13 +35,52 @@ import { faqs } from '../data/faqs';
 
 const homeCategories = ['All Featured', 'Fruits', 'Spices and Herbs', 'Plantations', 'Grains and Pulses', 'Nuts and Tubers'];
 
+const defaultMobileSlides = [
+  { url: slideMachine, alt: 'INNOVA TECH industrial food dryer with feature highlights', fitMode: 'cover' },
+  { url: slideTrays, alt: 'Inside the INNOVA TECH dryer — uniform multi-tray drying', fitMode: 'cover' },
+  { url: slideControl, alt: 'INNOVA TECH digital precision control panel', fitMode: 'cover' },
+];
+
 export default function Home() {
   const navigate = useNavigate();
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
   const [showDiamondFlash, setShowDiamondFlash] = useState(false);
   const [showScrollPrompt, setShowScrollPrompt] = useState(false);
+  const [mobileSlides, setMobileSlides] = useState(defaultMobileSlides);
+  const [carouselDelayMs, setCarouselDelayMs] = useState(3500);
   const springConfig = { damping: 40, stiffness: 60, mass: 0.5, restDelta: 0.001 };
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchMobileCarousel = async () => {
+      try {
+        const query = `*[_type == "mobileHeroCarousel" && enabled != false] | order(_updatedAt desc)[0] {
+          autoplayDelayMs,
+          "slides": slides[]{
+            "url": image.asset->url,
+            alt,
+            fitMode
+          }
+        }`;
+        const data = await client.fetch(query);
+        if (!mounted || !data) return;
+        const valid = (data.slides || []).filter((s) => Boolean(s?.url));
+        if (valid.length > 0) {
+          setMobileSlides(valid);
+        }
+        if (typeof data.autoplayDelayMs === 'number' && data.autoplayDelayMs >= 1500) {
+          setCarouselDelayMs(data.autoplayDelayMs);
+        }
+      } catch (err) {
+        console.error('Error fetching mobile hero carousel:', err);
+      }
+    };
+    fetchMobileCarousel();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const heroRef = useRef(null);
   const heroInView = useInView(heroRef, { amount: 0.1 });
@@ -205,33 +245,24 @@ export default function Home() {
           >
             <div className="animate-float relative w-full max-w-[clamp(250px,75vw,360px)] sm:max-w-[480px] lg:max-w-[540px] xl:max-w-[600px] 2xl:max-w-[680px]">
               <Swiper
+                key={`mobile-hero-swiper-${mobileSlides.length}-${carouselDelayMs}`}
                 modules={[Autoplay, Pagination]}
-                autoplay={{ delay: 3500, disableOnInteraction: false }}
+                autoplay={{ delay: carouselDelayMs, disableOnInteraction: false }}
                 pagination={{ clickable: true }}
-                loop
+                loop={mobileSlides.length > 1}
                 className="hero-swiper relative aspect-[4/5] sm:aspect-square w-full min-w-0 rounded-[2.25rem] shadow-xl"
               >
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideMachine}
-                    alt="INNOVA TECH industrial food dryer with feature highlights"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideTrays}
-                    alt="Inside the INNOVA TECH dryer — uniform multi-tray drying"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
-                <SwiperSlide className="flex items-center justify-center bg-white dark:bg-white/5">
-                  <img
-                    src={slideControl}
-                    alt="INNOVA TECH digital precision control panel"
-                    className="h-full w-full object-cover"
-                  />
-                </SwiperSlide>
+                {mobileSlides.map((slide, idx) => (
+                  <SwiperSlide key={`${slide.url}-${idx}`} className="flex items-center justify-center bg-white dark:bg-white/5">
+                    <img
+                      src={slide.url}
+                      alt={slide.alt || `INNOVA TECH slide ${idx + 1}`}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className={`h-full w-full ${slide.fitMode === 'contain' ? 'object-contain p-2' : 'object-cover'}`}
+                    />
+                  </SwiperSlide>
+                ))}
               </Swiper>
               <FloatingBadge
                 icon={FaCheckCircle}
