@@ -47,23 +47,26 @@ export default function Technology() {
   const [activeAppCategory, setActiveAppCategory] = useState('All');
   const location = useLocation();
 
+  const scrollToApplications = () => {
+    const el = document.getElementById('applications');
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    }
+  };
+
   useEffect(() => {
     if (location.hash === '#applications') {
-      const scrollToApps = () => {
-        const el = document.getElementById('applications');
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY - 76;
-          window.scrollTo({ top, behavior: 'smooth' });
-        }
-      };
-      const t1 = setTimeout(scrollToApps, 200);
-      const t2 = setTimeout(scrollToApps, 650);
+      const t1 = setTimeout(scrollToApplications, 550);
+      const t2 = setTimeout(scrollToApplications, 800);
+      const t3 = setTimeout(scrollToApplications, 1100);
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
+        clearTimeout(t3);
       };
     }
-  }, [location]);
+  }, [location.hash]);
 
   const filteredApps = activeAppCategory === 'All'
     ? applicationsList
@@ -491,6 +494,9 @@ export default function Technology() {
       tl.set({}, {}, 15.5);
     }, scrollContainerRef);
     ScrollTrigger.refresh();
+    if (window.location.hash.includes('#applications')) {
+      requestAnimationFrame(scrollToApplications);
+    }
   }, 500);
 
     return () => {
