@@ -447,6 +447,8 @@ export default function Home() {
               </div>
             );
           })()}
+          {/* Dark-mode readability gradient on the text side */}
+          <div className="hidden dark:block absolute inset-0 bg-gradient-to-r from-[#111113]/85 via-[#111113]/50 to-transparent" />
         </div>
 
         {/* Subtle warm ambient glow behind machine area */}

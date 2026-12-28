@@ -110,7 +110,11 @@ export default function Navbar() {
                 {/* Column 1: Current Models */}
                 <div className="col-span-5 flex flex-col gap-4">
                   <h4 className="text-[13px] font-black uppercase tracking-wider text-accent font-sans">Current Systems</h4>
-                  <div className="flex flex-col gap-2">
+                  <div
+                    className={`flex flex-col gap-2 ${
+                      currentSystems.length > 3 ? 'max-h-[250px] overflow-y-auto pr-1.5' : ''
+                    }`}
+                  >
                     {currentSystems.length > 0 ? (
                       currentSystems.map((product, idx) => {
                         const Icons = [Cpu, Layers, Sparkles];
@@ -145,7 +149,11 @@ export default function Navbar() {
                 {/* Column 2: Upcoming Models */}
                 <div className="col-span-4 flex flex-col gap-4 border-l border-primary/10 dark:border-white/10 pl-6">
                   <h4 className="text-[13px] font-black uppercase tracking-wider text-accent font-sans">Upcoming Releases</h4>
-                  <div className="flex flex-col gap-2">
+                  <div
+                    className={`flex flex-col gap-2 ${
+                      upcomingReleases.length > 3 ? 'max-h-[250px] overflow-y-auto pr-1.5' : ''
+                    }`}
+                  >
                     {upcomingReleases.length > 0 ? (
                       upcomingReleases.map((product) => (
                         <div
