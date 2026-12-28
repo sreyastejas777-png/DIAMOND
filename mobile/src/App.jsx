@@ -2,6 +2,7 @@ import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import Layout from './layout/Layout';
 import LoadingScreen from './components/LoadingScreen';
+import { RouteSkeleton } from './components/Skeletons';
 
 // Eagerly load Home for instant first paint; lazy-load secondary routes for faster mobile startup
 import Home from './pages/Home';
@@ -40,7 +41,7 @@ function App() {
   return (
     <>
       <LoadingScreen show={isLoading} />
-      <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+      <Suspense fallback={<RouteSkeleton />}>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />

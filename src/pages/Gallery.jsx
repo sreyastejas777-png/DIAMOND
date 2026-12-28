@@ -4,6 +4,7 @@ import { FaTimes, FaChevronLeft, FaChevronRight, FaSearchPlus } from 'react-icon
 import SectionHeading from '../components/SectionHeading';
 import { galleryItems as staticGalleryItems } from '../data/gallery';
 import { client } from '../sanityClient';
+import { GallerySkeleton } from '../components/Skeletons';
 
 export default function Gallery() {
   const [allImages, setAllImages] = useState([]);
@@ -89,9 +90,7 @@ export default function Gallery() {
       />
 
       {isLoading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent"></div>
-        </div>
+        <GallerySkeleton />
       ) : (
         <>
           {categories.length > 1 && (

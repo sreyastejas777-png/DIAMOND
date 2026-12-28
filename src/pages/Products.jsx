@@ -5,6 +5,7 @@ import { Shield, Sparkles, Thermometer, Battery, MapPin, FileDown } from 'lucide
 import { client, urlFor } from '../sanityClient';
 import { downloadProductPdf } from '../utils/generateProductPdf';
 import { usePageWidgets, PageWidgetLayer } from '../components/PageWidgetsOverlay';
+import { ProductsSkeleton } from '../components/Skeletons';
 
 export default function Products() {
   const pageWidgets = usePageWidgets('products');
@@ -51,11 +52,7 @@ export default function Products() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="w-full py-32 flex justify-center items-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-accent"></div>
-      </div>
-    );
+    return <ProductsSkeleton />;
   }
 
   return (

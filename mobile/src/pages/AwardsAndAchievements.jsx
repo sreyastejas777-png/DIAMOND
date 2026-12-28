@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Award, Trophy, ShieldCheck, Sparkles, Calendar, Building2 } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import { client, urlFor } from '../sanityClient';
+import { AwardsSkeleton } from '../components/Skeletons';
 
 export default function AwardsAndAchievements() {
   const [awards, setAwards] = useState([]);
@@ -45,9 +46,7 @@ export default function AwardsAndAchievements() {
         />
 
         {loading ? (
-          <div className="w-full py-16 flex justify-center items-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-accent"></div>
-          </div>
+          <AwardsSkeleton />
         ) : awards.length > 0 ? (
           <div className="flex flex-col gap-5">
             {awards.map((award, idx) => (

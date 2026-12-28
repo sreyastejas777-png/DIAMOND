@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import SectionHeading from '../components/SectionHeading';
 import { client } from '../sanityClient';
+import { LegalTextSkeleton } from '../components/Skeletons';
 
 const defaultParagraphs = [
   'By accessing this website, you agree to use it only for lawful purposes related to evaluating and purchasing INNOVA TECH industrial food drying equipment.',
@@ -37,9 +38,7 @@ export default function Terms() {
     <section className="mx-auto max-w-3xl px-5 py-10 md:px-8">
       <SectionHeading eyebrow="Legal" title="Terms of Service" center={false} />
       {loading ? (
-        <div className="py-12 flex justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-4 border-b-4 border-accent"></div>
-        </div>
+        <LegalTextSkeleton />
       ) : (
         <div className="space-y-6 text-primary/75 dark:text-paper/75 leading-relaxed">
           {(paragraphs || defaultParagraphs).map((text, idx) => (

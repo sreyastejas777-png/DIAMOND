@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Shield, Check, Info, Hammer, PenTool, Flame, Zap, HelpCircle } from 'lucide-react';
 import { client, urlFor } from '../sanityClient';
+import { ProductDetailSkeleton } from '../components/Skeletons';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -32,11 +33,7 @@ export default function ProductDetail() {
   }, [id]);
 
   if (loading) {
-    return (
-      <div className="w-full py-32 flex justify-center items-center min-h-[60vh] bg-bg">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-accent"></div>
-      </div>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (!product) {
