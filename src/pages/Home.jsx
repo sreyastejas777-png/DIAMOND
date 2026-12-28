@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
 import { client } from '../sanityClient';
+import { useTheme } from '../context/ThemeContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -35,6 +36,24 @@ import { testimonials } from '../data/testimonials';
 import { faqs } from '../data/faqs';
 
 const homeCategories = ['All Featured', 'Fruits', 'Spices and Herbs', 'Plantations', 'Grains and Pulses', 'Nuts and Tubers'];
+
+function isDarkHexColor(color) {
+  if (typeof color !== 'string') return false;
+  const hex = color.trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(hex)) return false;
+  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance < 0.42;
+}
+
+function resolveHeroColor(color, isDarkMode) {
+  if (!color) return '';
+  if (isDarkMode && isDarkHexColor(color)) return '';
+  return color;
+}
 
 const HERO_TRANSITION_STYLES = ['crossfade', 'kenBurns', 'slide', 'curtain', 'blurFade'];
 
@@ -134,6 +153,8 @@ const IMAGE_OBJECT_POSITION_MAP = {
 };
 
 export default function Home() {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark';
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
   const [heroSlides, setHeroSlides] = useState([{ url: mfImg }]);
@@ -452,7 +473,7 @@ export default function Home() {
         </div>
 
         {/* Subtle warm ambient glow behind machine area */}
-        <div className="hidden lg:block absolute right-[10%] top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#E09F3E]/8 rounded-full blur-[120px] -z-10 pointer-events-none" />
+        <div className="hidden lg:block absolute right-[10%] top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(224,159,62,0.12)_0%,transparent_70%)] rounded-full -z-10 pointer-events-none" />
 
 
         {/* --- MOBILE HERO (Hidden on Desktop) --- */}
@@ -528,11 +549,11 @@ export default function Home() {
           const activePrimaryBtn = slide.primaryButtonText || heroConfig.primaryButtonText;
           const activeSecondaryBtn = slide.secondaryButtonText || heroConfig.secondaryButtonText;
 
-          const activeEyebrowColor = slide.eyebrowColor || heroConfig.eyebrowColor;
-          const activeHeadingColor = slide.headingColor || heroConfig.headingColor;
-          const activeHighlightColor = slide.highlightColor || heroConfig.highlightColor;
-          const activeLine2Color = slide.headingLine2Color || heroConfig.headingLine2Color;
-          const activeDescColor = slide.descriptionColor || heroConfig.descriptionColor;
+          const activeEyebrowColor = resolveHeroColor(slide.eyebrowColor || heroConfig.eyebrowColor, isDarkMode);
+          const activeHeadingColor = resolveHeroColor(slide.headingColor || heroConfig.headingColor, isDarkMode);
+          const activeHighlightColor = resolveHeroColor(slide.highlightColor || heroConfig.highlightColor, isDarkMode);
+          const activeLine2Color = resolveHeroColor(slide.headingLine2Color || heroConfig.headingLine2Color, isDarkMode);
+          const activeDescColor = resolveHeroColor(slide.descriptionColor || heroConfig.descriptionColor, isDarkMode);
 
           const activeEyebrowSize = numVal(slide.eyebrowSize, heroConfig.eyebrowSize, null);
           const activeEyebrowX = numVal(slide.eyebrowOffsetX, heroConfig.eyebrowOffsetX, 0);
@@ -588,7 +609,7 @@ export default function Home() {
                       : 'items-start text-left pl-6 xl:pl-14 2xl:pl-20'
                 } ${
                   activeBackdrop === 'softLight'
-                    ? 'rounded-3xl bg-white/65 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/40'
+                    ? 'rounded-3xl bg-white/65 dark:bg-[#111113]/75 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/40 dark:border-white/10'
                     : activeBackdrop === 'softDark'
                       ? 'rounded-3xl bg-black/55 backdrop-blur-md p-8 xl:p-10 shadow-soft border border-white/10'
                       : ''
@@ -878,11 +899,11 @@ export default function Home() {
         {/* Ambient Parallax Background Layer */}
         <motion.div
           style={{ y: parallaxBlobY1, rotate: parallaxRotate }}
-          className="pointer-events-none absolute -left-20 top-1/4 h-96 w-96 rounded-full bg-accent/10 dark:bg-accent/15 blur-3xl transform-gpu"
+          className="pointer-events-none absolute -left-20 top-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(224,159,62,0.16)_0%,transparent_70%)] transform-gpu"
         />
         <motion.div
           style={{ y: parallaxBlobY2 }}
-          className="pointer-events-none absolute -right-20 top-1/2 h-[28rem] w-[28rem] rounded-full bg-secondary/15 dark:bg-secondary/20 blur-3xl transform-gpu"
+          className="pointer-events-none absolute -right-20 top-1/2 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(184,133,15,0.2)_0%,transparent_70%)] transform-gpu"
         />
 
         {/* TESTIMONIALS */}

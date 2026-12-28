@@ -12,7 +12,7 @@ export default function FeatureCard({ icon: Icon, title, description, index = 0 
         ease: [0.16, 1, 0.3, 1]
       }}
       whileHover={{ y: -5, scale: 1.015 }}
-      className="group relative rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-white/[0.04] border border-secondary/15 dark:border-white/10 p-5 sm:p-5.5 shadow-[0_8px_25px_-10px_rgba(28,28,28,0.08)] transition-all duration-300 hover:shadow-[0_16px_35px_-10px_rgba(184,133,15,0.22)] hover:border-secondary/40 dark:hover:border-accent/40 backdrop-blur-xl overflow-hidden flex flex-col justify-between"
+      className="group relative rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#16161a]/95 border border-secondary/15 dark:border-white/10 p-5 sm:p-5.5 shadow-[0_8px_25px_-10px_rgba(28,28,28,0.08)] transition-all duration-300 hover:shadow-[0_16px_35px_-10px_rgba(184,133,15,0.22)] hover:border-secondary/40 dark:hover:border-accent/40 overflow-hidden flex flex-col justify-between"
     >
       {/* Top accent light glow on hover */}
       <div className="absolute inset-x-6 top-0 h-[2px] bg-gradient-to-r from-transparent via-secondary/40 dark:via-accent/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full" />

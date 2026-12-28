@@ -114,7 +114,7 @@ export default function MachineOverview() {
         {/* CENTRALIZED PHOTO FRAME */}
         <div
           ref={imageRef}
-          className="group relative aspect-[2.15/1] w-full max-w-[680px] lg:max-w-[740px] xl:max-w-[820px] 2xl:max-w-[880px] min-[2000px]:max-w-[980px] min-[2300px]:max-w-[1100px] rounded-3xl border-2 border-accent/30 bg-slate-950 p-1 shadow-2xl backdrop-blur-md dark:border-white/15 overflow-visible"
+          className="group relative aspect-[2.15/1] w-full max-w-[680px] lg:max-w-[740px] xl:max-w-[820px] 2xl:max-w-[880px] min-[2000px]:max-w-[980px] min-[2300px]:max-w-[1100px] rounded-3xl border-2 border-accent/30 bg-slate-950 p-1 shadow-2xl dark:border-white/15 overflow-visible"
         >
           {/* Inner Image Container with rounded corners */}
           <div className="relative h-full w-full overflow-hidden rounded-[22px]">
@@ -233,7 +233,7 @@ export default function MachineOverview() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="relative rounded-2xl border-2 border-accent/40 bg-white/95 dark:border-accent/40 dark:bg-[#151518]/95 p-4 sm:p-4.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/10 dark:ring-white/10 overflow-hidden"
+                className="relative rounded-2xl border-2 border-accent/40 bg-white/95 dark:border-accent/40 dark:bg-[#151518]/95 p-4 sm:p-4.5 shadow-2xl backdrop-blur-sm ring-1 ring-black/10 dark:ring-white/10 overflow-hidden"
               >
                 {/* Header: Category Badge & Steppers */}
                 <div className="flex items-center justify-between border-b border-secondary/15 dark:border-white/10 pb-2.5">
