@@ -373,7 +373,7 @@ export default function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             className="mx-auto hidden max-w-md px-8 pt-4 lg:block"
           >
-            <SearchBar />
+            <SearchBar onSelect={() => setSearchOpen(false)} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -387,7 +387,12 @@ export default function Navbar() {
             className="overflow-hidden lg:hidden"
           >
             <div className="glass mx-3 sm:mx-4 mt-3 flex max-h-[80vh] flex-col gap-3.5 rounded-2xl p-4 sm:p-6 overflow-y-auto no-scrollbar pb-safe">
-              <SearchBar />
+              <SearchBar
+                onSelect={() => {
+                  setSearchOpen(false);
+                  setMobileOpen(false);
+                }}
+              />
 
               {/* Home */}
               <NavLink

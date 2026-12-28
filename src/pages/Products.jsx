@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Shield, Sparkles, Thermometer, Battery, MapPin, FileDown } from 'lucide-react';
 import { client, urlFor } from '../sanityClient';
@@ -9,6 +9,8 @@ import { ProductsSkeleton } from '../components/Skeletons';
 
 export default function Products() {
   const pageWidgets = usePageWidgets('products');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = (searchParams.get('search') || '').trim();
   const [products, setProducts] = useState([]);
   const [whatsappDigits, setWhatsappDigits] = useState('919999999999');
   const [loading, setLoading] = useState(true);
@@ -55,6 +57,13 @@ export default function Products() {
     return <ProductsSkeleton />;
   }
 
+  const filteredProducts = searchQuery
+    ? products.filter((p) => {
+        const hay = `${p.name || ''} ${p.tagline || ''} ${p.desc || ''} ${p.capacity || ''} ${p.energy || ''} ${p.sizing || ''} ${(p.specs || []).join(' ')}`.toLowerCase();
+        return hay.includes(searchQuery.toLowerCase());
+      })
+    : products;
+
   return (
     <div className="relative w-full py-16 px-6 md:px-12 bg-bg transition-colors duration-300">
       <PageWidgetLayer widgets={pageWidgets} />
@@ -73,8 +82,34 @@ export default function Products() {
         </div>
 
         {/* Catalog List */}
+        {searchQuery && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface border border-border px-5 py-3.5">
+            <span className="text-sm font-semibold text-primary-text">
+              Showing {filteredProducts.length} result{filteredProducts.length === 1 ? '' : 's'} for &ldquo;{searchQuery}&rdquo;
+            </span>
+            <button
+              type="button"
+              onClick={() => setSearchParams({})}
+              className="text-xs font-bold uppercase tracking-wider text-accent hover:underline cursor-pointer"
+            >
+              Clear Search
+            </button>
+          </div>
+        )}
+
         <div className="relative flex flex-col gap-12">
-          {products.map((product, idx) => (
+          {filteredProducts.length === 0 ? (
+            <div className="rounded-3xl bg-surface border border-border p-10 text-center flex flex-col items-center gap-4">
+              <p className="text-lg font-bold text-primary-text">No machines matched &ldquo;{searchQuery}&rdquo;.</p>
+              <button
+                type="button"
+                onClick={() => setSearchParams({})}
+                className="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-bold cursor-pointer"
+              >
+                View All Products
+              </button>
+            </div>
+          ) : filteredProducts.map((product, idx) => (
             <motion.div
               key={product._id}
               initial={{ opacity: 0, y: 50, scale: 0.95, filter: "blur(10px)" }}
