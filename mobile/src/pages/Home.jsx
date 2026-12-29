@@ -49,6 +49,7 @@ export default function Home() {
   const [showScrollPrompt, setShowScrollPrompt] = useState(false);
   const [mobileSlides, setMobileSlides] = useState(defaultMobileSlides);
   const [carouselDelayMs, setCarouselDelayMs] = useState(3500);
+  const [faqItems, setFaqItems] = useState(faqs);
   const springConfig = { damping: 40, stiffness: 60, mass: 0.5, restDelta: 0.001 };
 
   useEffect(() => {
@@ -77,6 +78,23 @@ export default function Home() {
       }
     };
     fetchMobileCarousel();
+
+    const fetchFaqs = async () => {
+      try {
+        const query = `*[_type == "faq" && enabled != false] | order(order asc, _createdAt asc) {
+          _id,
+          question,
+          answer
+        }`;
+        const data = await client.fetch(query);
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setFaqItems(data);
+        }
+      } catch (err) {
+        console.error('Error fetching mobile FAQs from Sanity:', err);
+      }
+    };
+    fetchFaqs();
     return () => {
       mounted = false;
     };
@@ -511,7 +529,7 @@ export default function Home() {
               className="mb-6 sm:mb-8 max-w-3xl mx-auto text-center"
             />
             <div className="w-full transform-gpu flex-1 flex flex-col justify-center">
-              <FAQAccordion items={faqs} />
+              <FAQAccordion items={faqItems} />
             </div>
           </div>
         </motion.section>

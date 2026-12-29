@@ -160,6 +160,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState('All Featured');
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [cmsReviews, setCmsReviews] = useState([]);
+  const [faqItems, setFaqItems] = useState(faqs);
   const [heroSlides, setHeroSlides] = useState([{ url: mfImg }]);
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
@@ -393,6 +394,23 @@ export default function Home() {
       }
     };
     fetchReviews();
+
+    const fetchFaqs = async () => {
+      try {
+        const query = `*[_type == "faq" && enabled != false] | order(order asc, _createdAt asc) {
+          _id,
+          question,
+          answer
+        }`;
+        const data = await client.fetch(query);
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setFaqItems(data);
+        }
+      } catch (err) {
+        console.error('Error fetching FAQs from Sanity:', err);
+      }
+    };
+    fetchFaqs();
     return () => {
       mounted = false;
     };
@@ -1033,7 +1051,7 @@ export default function Home() {
               className="mb-6 sm:mb-8 max-w-3xl mx-auto text-center"
             />
             <div className="w-full transform-gpu flex-1 flex flex-col justify-center">
-              <FAQAccordion items={faqs} />
+              <FAQAccordion items={faqItems} />
             </div>
           </div>
         </motion.section>
