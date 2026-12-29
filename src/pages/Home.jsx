@@ -25,6 +25,7 @@ import TrustMarquee from '../components/TrustMarquee';
 import FloatingBadge from '../components/FloatingBadge';
 import FAQAccordion from '../components/FAQAccordion';
 import { usePageWidgets, PageWidgetLayer } from '../components/PageWidgetsOverlay';
+import ReviewSubmitModal from '../components/ReviewSubmitModal';
 import slideMachine from '../assets/images/slide-machine.svg';
 import slideTrays from '../assets/images/slide-trays.svg';
 import slideControl from '../assets/images/slide-control.svg';
@@ -157,6 +158,8 @@ export default function Home() {
   const isDarkMode = theme === 'dark';
   const [selectedApp, setSelectedApp] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All Featured');
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [cmsReviews, setCmsReviews] = useState([]);
   const [heroSlides, setHeroSlides] = useState([{ url: mfImg }]);
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [heroIntervalMs, setHeroIntervalMs] = useState(5000);
@@ -358,6 +361,40 @@ export default function Home() {
     fetchHomeHero();
     return () => {
       isMounted = false;
+    };
+  }, []);
+
+  // Fetch owner-approved customer reviews from Sanity
+  useEffect(() => {
+    let mounted = true;
+    const fetchReviews = async () => {
+      try {
+        const query = `*[_type == "review" && approved == true] | order(order asc, _createdAt desc) {
+          _id,
+          name,
+          role,
+          quote,
+          rating
+        }`;
+        const data = await client.fetch(query);
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setCmsReviews(
+            data.map((r) => ({
+              _id: r._id,
+              name: r.name,
+              role: r.role || 'Verified Customer',
+              quote: r.quote,
+              rating: typeof r.rating === 'number' ? r.rating : 5,
+            }))
+          );
+        }
+      } catch (err) {
+        console.error('Error fetching reviews from Sanity:', err);
+      }
+    };
+    fetchReviews();
+    return () => {
+      mounted = false;
     };
   }, []);
 
@@ -925,9 +962,9 @@ export default function Home() {
 
             {/* Desktop Testimonials Grid */}
             <div className="hidden lg:grid gap-5.5 xl:gap-6 grid-cols-5">
-              {testimonials.map((t, idx) => (
+              {(cmsReviews.length > 0 ? cmsReviews : testimonials).map((t, idx) => (
                 <motion.div
-                  key={t.name}
+                  key={t._id || t.name}
                   style={{ y: idx % 2 === 0 ? cardsOddY : cardsEvenY }}
                   className="h-full transform-gpu"
                 >
@@ -935,6 +972,20 @@ export default function Home() {
                 </motion.div>
               ))}
             </div>
+
+            <div className="hidden lg:flex justify-center mt-10">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowReviewModal(true)}
+              >
+                Write a Review
+              </Button>
+            </div>
+            <ReviewSubmitModal
+              isOpen={showReviewModal}
+              onClose={() => setShowReviewModal(false)}
+            />
           </div>
         </section>
 
