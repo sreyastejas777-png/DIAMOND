@@ -960,18 +960,47 @@ export default function Home() {
             {/* Mobile Auto-Scrolling Testimonials */}
             <MobileTestimonialSlider />
 
-            {/* Desktop Testimonials Grid */}
-            <div className="hidden lg:grid gap-5.5 xl:gap-6 grid-cols-5">
-              {(cmsReviews.length > 0 ? cmsReviews : testimonials).map((t, idx) => (
-                <motion.div
-                  key={t._id || t.name}
-                  style={{ y: idx % 2 === 0 ? cardsOddY : cardsEvenY }}
-                  className="h-full transform-gpu"
-                >
-                  <TestimonialCard {...t} index={idx} />
-                </motion.div>
-              ))}
-            </div>
+            {/* Desktop Testimonials (Grid for <= 5, Auto-Scrolling Carousel for > 5) */}
+            {(() => {
+              const activeReviews = cmsReviews.length > 0 ? cmsReviews : testimonials;
+              if (activeReviews.length > 5) {
+                return (
+                  <div className="hidden lg:block">
+                    <Swiper
+                      modules={[Autoplay, Pagination]}
+                      slidesPerView={5}
+                      spaceBetween={22}
+                      loop
+                      speed={700}
+                      autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+                      pagination={{ clickable: true }}
+                      className="pb-10"
+                    >
+                      {activeReviews.map((t, idx) => (
+                        <SwiperSlide key={t._id || `${t.name}-${idx}`} className="!h-auto flex">
+                          <div className="w-full h-full py-2">
+                            <TestimonialCard {...t} index={idx % 5} />
+                          </div>
+                        </SwiperSlide>
+                      ))}
+                    </Swiper>
+                  </div>
+                );
+              }
+              return (
+                <div className="hidden lg:grid gap-5.5 xl:gap-6 grid-cols-5">
+                  {activeReviews.map((t, idx) => (
+                    <motion.div
+                      key={t._id || t.name}
+                      style={{ y: idx % 2 === 0 ? cardsOddY : cardsEvenY }}
+                      className="h-full transform-gpu"
+                    >
+                      <TestimonialCard {...t} index={idx} />
+                    </motion.div>
+                  ))}
+                </div>
+              );
+            })()}
 
             <div className="hidden lg:flex justify-center mt-10">
               <Button

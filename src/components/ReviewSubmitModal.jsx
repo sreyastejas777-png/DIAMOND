@@ -5,8 +5,7 @@ import { FaStar, FaTimes, FaCheckCircle } from 'react-icons/fa';
 
 const REVIEW_WEBHOOK_URL =
   import.meta.env.VITE_REVIEW_WEBHOOK_URL ||
-  import.meta.env.VITE_QUOTE_SHEET_WEBHOOK_URL ||
-  'https://script.google.com/macros/s/AKfycbxR5F9r_J_N68V87q62U_sU6q9N6cZ_t9g-y2_tV4K5p1U2r9Z2Q_x5b_A3K4F6h/exec';
+  'https://script.google.com/macros/s/AKfycbzcRD19x_VBWFmWDLsAkGZAbYaNxlsVp1M3pSa_mzz9hWpF88MY8ZJD21YCPjJFxL4pyg/exec';
 
 export default function ReviewSubmitModal({ isOpen, onClose }) {
   const [name, setName] = useState('');
