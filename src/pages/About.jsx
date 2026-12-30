@@ -59,10 +59,10 @@ export default function About() {
   }, [location]);
 
   const fadeUp = {
-    initial: { opacity: 0, y: 50, scale: 0.95, filter: "blur(10px)" },
-    whileInView: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
-    viewport: { once: true, margin: "-100px" },
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
+    initial: { opacity: 0, y: 32, scale: 0.97 },
+    whileInView: { opacity: 1, y: 0, scale: 1 },
+    viewport: { once: true, amount: 0.08 },
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] }
   };
 
   return (
@@ -307,12 +307,14 @@ export default function About() {
                   initial={fadeUp.initial}
                   whileInView={fadeUp.whileInView}
                   viewport={fadeUp.viewport}
-                  transition={{ ...fadeUp.transition, delay: idx * 0.1 }}
+                  transition={{ ...fadeUp.transition, delay: Math.min(idx % 3, 2) * 0.06 }}
                 >
                   {member.photo ? (
                     <img
                       src={urlFor(member.photo).width(320).height(400).fit('crop').url()}
                       alt={member.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-28 h-36 rounded-2xl object-cover object-top border border-accent/25 shrink-0 shadow-sm"
                     />
                   ) : (

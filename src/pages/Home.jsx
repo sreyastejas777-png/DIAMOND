@@ -517,7 +517,7 @@ export default function Home() {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className={`absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover ${objPosClass} will-change-transform`}
+                    className={`absolute bottom-0 right-0 w-full min-w-[1200px] h-auto object-cover ${objPosClass}`}
                   />
                 </AnimatePresence>
               </div>

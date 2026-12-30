@@ -66,8 +66,8 @@ export default function Newsletter({ className = '' }) {
       className={`relative overflow-hidden rounded-3xl sm:rounded-[2.5rem] bg-gradient-to-br from-primary via-[#0e271f] to-primary text-white shadow-2xl p-8 sm:p-12 md:p-16 lg:p-20 text-center border border-white/10 w-full ${className}`}
     >
       {/* Ambient background glows */}
-      <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-secondary/25 blur-3xl pointer-events-none" />
+      <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(224,159,62,0.22)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(184,133,15,0.28)_0%,transparent_70%)] pointer-events-none" />
       <div className="dot-grid absolute inset-0 opacity-15 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center">
@@ -90,7 +90,7 @@ export default function Newsletter({ className = '' }) {
             <FaCheckCircle className="text-xl" /> Thank you for subscribing!
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit} className="relative z-10 mx-auto mt-8 sm:mt-10 flex w-full max-w-2xl flex-col sm:flex-row gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-white/10 backdrop-blur-xl border border-white/20 shadow-inner">
+          <form onSubmit={handleSubmit} className="relative z-10 mx-auto mt-8 sm:mt-10 flex w-full max-w-2xl flex-col sm:flex-row gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-white/10 backdrop-blur-sm border border-white/20 shadow-inner">
             <input
               type="email"
               required

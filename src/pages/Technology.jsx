@@ -408,6 +408,13 @@ export default function Technology() {
     const animate = () => {
       reqId = requestAnimationFrame(animate);
 
+      // Pause WebGL rendering once scrolled past the 3D hero into Datasheets & Applications
+      const heroEl = document.getElementById('hero-scroll-container');
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        if (rect.bottom < -100) return;
+      }
+
       if (machineGroup && machineGroup.userData.thermalActive) {
         const t = Date.now() * 0.001;
         [...traysLeft, ...traysRight].forEach((tray, i) => {
@@ -801,21 +808,16 @@ export default function Technology() {
           </div>
 
           {/* Grid of Applications */}
-          <motion.div
-            layout
-            className="grid grid-cols-2 gap-4 sm:gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredApps.map((app, i) => (
-                <ApplicationCard
-                  key={app._id || app.title}
-                  application={app}
-                  index={i}
-                  onSelect={setSelectedApp}
-                />
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {filteredApps.map((app, i) => (
+              <ApplicationCard
+                key={app._id || app.title}
+                application={app}
+                index={i}
+                onSelect={setSelectedApp}
+              />
+            ))}
+          </div>
 
           {/* Applications Download Option */}
           <div className="download-cta mt-12">
