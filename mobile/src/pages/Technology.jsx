@@ -45,6 +45,7 @@ export default function Technology() {
   const [selectedApp, setSelectedApp] = useState(null);
   const [showAppsDownloadModal, setShowAppsDownloadModal] = useState(false);
   const [activeAppCategory, setActiveAppCategory] = useState('All');
+  const [pinReady, setPinReady] = useState(false);
   const location = useLocation();
 
   const scrollToApplications = () => {
@@ -494,6 +495,7 @@ export default function Technology() {
       tl.set({}, {}, 15.5);
     }, scrollContainerRef);
     ScrollTrigger.refresh();
+    setPinReady(true);
     if (window.location.hash.includes('#applications')) {
       requestAnimationFrame(scrollToApplications);
     }
@@ -677,7 +679,12 @@ export default function Technology() {
       </div>
 
       {/* Technical Data Sheet Section (From Desktop Version) */}
-      <section id="datasheet" className="bg-bg text-primary-text py-16 px-4 relative z-30 mt-[-100svh] rounded-t-[2rem]">
+      <section
+        id="datasheet"
+        className={`bg-bg text-primary-text py-16 px-4 relative z-30 mt-[-100svh] rounded-t-[2rem] transition-opacity duration-200 ${
+          pinReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
         <div className="mx-auto max-w-sm">
           <div className="mb-8 text-center">
             <div className="inline-block px-3 py-1 mb-3 bg-accent/10 text-accent rounded-full text-xs font-bold tracking-wider uppercase border border-accent/20">Engineering Specs</div>
