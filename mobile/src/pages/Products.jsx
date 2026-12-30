@@ -73,11 +73,11 @@ export default function Products() {
           {products.map((product, idx) => (
             <motion.div
               key={product._id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="p-5 rounded-3xl bg-surface border border-border shadow-soft flex flex-col gap-5"
+              initial={{ opacity: 0, y: 36, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="p-5 rounded-3xl bg-surface border border-border shadow-soft flex flex-col gap-5 transform-gpu"
             >
               <div className="flex justify-center p-4 bg-bg rounded-2xl border border-border/50">
                 {product.img && (
