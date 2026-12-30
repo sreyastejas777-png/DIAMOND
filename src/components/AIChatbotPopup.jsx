@@ -102,7 +102,7 @@ export default function AIChatbotPopup() {
     let isMounted = true;
     const fetchProductsForChat = async () => {
       try {
-        const query = `*[_type == "product"] | order(_createdAt asc) {
+        const query = `*[_type == "product"] | order(order asc, _createdAt asc) {
           _id,
           name,
           slug,

@@ -23,7 +23,7 @@ export default function Navbar() {
     let isMounted = true;
     const fetchNavProducts = async () => {
       try {
-        const query = `*[_type == "product"] | order(_createdAt asc) {
+        const query = `*[_type == "product"] | order(order asc, _createdAt asc) {
           _id,
           name,
           slug,

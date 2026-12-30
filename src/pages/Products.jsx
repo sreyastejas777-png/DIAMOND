@@ -18,7 +18,7 @@ export default function Products() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const query = `*[_type == "product" && (!defined(status) || status == 'current')] | order(_createdAt asc) {
+        const query = `*[_type == "product" && (!defined(status) || status == 'current')] | order(order asc, _createdAt asc) {
           _id,
           name,
           slug,
@@ -112,10 +112,10 @@ export default function Products() {
           ) : filteredProducts.map((product, idx) => (
             <motion.div
               key={product._id}
-              initial={{ opacity: 0, y: 50, scale: 0.95, filter: "blur(10px)" }}
-              whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8, delay: idx * 0.15, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="p-5 md:p-6 rounded-3xl bg-surface border border-border shadow-skeuo-out hover:shadow-card-hover hover:scale-[1.005] transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
             >
               {/* Product Image Column */}
@@ -124,6 +124,8 @@ export default function Products() {
                   <img
                     src={urlFor(product.img).url()}
                     alt={`${product.name} Cabinet`}
+                    loading={idx < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
                     className="max-h-[350px] w-auto object-contain hover:scale-105 transition-transform duration-500 rounded-xl"
                   />
                 )}

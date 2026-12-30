@@ -25,6 +25,12 @@ export default {
       type: 'string',
     },
     {
+      name: 'order',
+      title: 'Display Order',
+      type: 'number',
+      description: 'Lower numbers appear first in the Product Catalog & Navbar (e.g. 1, 2, 3...).',
+    },
+    {
       name: 'status',
       title: 'Release Status',
       type: 'string',
@@ -149,7 +155,16 @@ export default {
     select: {
       title: 'name',
       subtitle: 'tagline',
+      order: 'order',
       media: 'img',
+    },
+    prepare({ title, subtitle, order, media }) {
+      const prefix = typeof order === 'number' ? `#${order} • ` : '';
+      return {
+        title: title || 'Untitled Product',
+        subtitle: `${prefix}${subtitle || ''}`,
+        media,
+      };
     },
   },
 }

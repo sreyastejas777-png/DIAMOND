@@ -16,7 +16,7 @@ export default function MobileMenu({ isOpen, onClose }) {
     let isMounted = true;
     const fetchProducts = async () => {
       try {
-        const query = `*[_type == "product"] | order(_createdAt asc) {
+        const query = `*[_type == "product"] | order(order asc, _createdAt asc) {
           _id,
           name,
           slug,

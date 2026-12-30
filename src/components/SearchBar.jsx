@@ -32,7 +32,7 @@ export default function SearchBar({ className = '', onSelect }) {
     if (cmsItems !== null) return;
     try {
       const sanityQuery = `{
-        "products": *[_type == "product" && (!defined(status) || status == 'current')] | order(_createdAt asc) {
+        "products": *[_type == "product" && (!defined(status) || status == 'current')] | order(order asc, _createdAt asc) {
           _id, name, tagline, capacity, desc, "slug": slug.current
         },
         "applications": *[_type == "application"] | order(_createdAt asc) {
