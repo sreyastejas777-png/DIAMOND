@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaArrowRight, FaLeaf, FaCheckCircle } from 'react-icons/fa';
 import { GiFallingLeaf } from 'react-icons/gi';
@@ -7,6 +8,18 @@ import Button from './Button';
 export default function ApplicationModal({ application, allApplications, onClose, onSelectRelated }) {
   const app = application;
   const related = app && app.related ? allApplications?.find(a => a.title === app.related) : null;
+
+  useEffect(() => {
+    if (!app) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [app]);
 
   return (
     <AnimatePresence>
@@ -20,9 +33,11 @@ export default function ApplicationModal({ application, allApplications, onClose
           className="fixed inset-0 z-[90] flex items-center justify-center bg-primary/80 p-4"
         >
           <motion.div
-            layoutId={app.layoutId || `app-card-${app.title}`}
             key={app.title}
-            transition={{ layout: { duration: 0.35, ease: 'easeInOut' } }}
+            initial={{ opacity: 0, scale: 0.92, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white dark:bg-[#1a1a1a] shadow-soft flex flex-col"
           >
@@ -30,7 +45,7 @@ export default function ApplicationModal({ application, allApplications, onClose
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="max-h-[85svh] w-full overflow-y-auto"
+              className="max-h-[85svh] w-full overflow-y-auto overscroll-contain"
             >
               <div className="relative bg-gradient-to-br from-primary to-secondary px-8 pb-8 pt-10 text-center text-white">
                 <button
