@@ -7,21 +7,18 @@ export default function ApplicationCard({ application, index = 0, onSelect, disa
 
   return (
     <motion.div
-      layoutId={finalLayoutId}
       role="button"
       tabIndex={0}
       onClick={() => onSelect(application)}
-      initial={disableEntranceAnimation ? false : { opacity: 0, scale: 0.9 }}
-      whileInView={disableEntranceAnimation ? undefined : { opacity: 1, scale: 1 }}
-      viewport={disableEntranceAnimation ? undefined : { once: true }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2, delay: 0 } }}
+      initial={disableEntranceAnimation ? false : { opacity: 0, y: 14, scale: 0.96 }}
+      whileInView={disableEntranceAnimation ? undefined : { opacity: 1, y: 0, scale: 1 }}
+      viewport={disableEntranceAnimation ? undefined : { once: true, amount: 0.05 }}
       transition={{
-        default: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: index * 0.03 },
+        default: { duration: 0.35, ease: [0.16, 1, 0.3, 1], delay: Math.min(index % 2, 1) * 0.04 },
         hover: { type: 'spring', stiffness: 300, damping: 22 },
-        layout: { duration: 0.35, ease: 'easeInOut' }
       }}
       whileHover={{ y: -6, scale: 1.02 }}
-      className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary to-secondary p-4 sm:p-5 text-center text-white shadow-soft transition-shadow duration-300 hover:shadow-[0_20px_45px_-15px_rgba(224,159,62,0.45)] cursor-pointer flex flex-col items-center justify-between"
+      className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary to-secondary p-4 sm:p-5 text-center text-white shadow-soft transition-shadow duration-300 hover:shadow-[0_20px_45px_-15px_rgba(224,159,62,0.45)] cursor-pointer flex flex-col items-center justify-between transform-gpu"
     >
       <div className="w-full flex flex-col items-center">
         <motion.div

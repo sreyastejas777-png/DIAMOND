@@ -32,9 +32,11 @@ export default function ApplicationModal({ application, allApplications, onClose
           className="fixed inset-0 z-[90] flex items-center justify-center bg-primary/80 p-4"
         >
           <motion.div
-            layoutId={app.layoutId || `app-card-${app.title}`}
             key={app.title}
-            transition={{ layout: { duration: 0.35, ease: 'easeInOut' } }}
+            initial={{ opacity: 0, scale: 0.92, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white dark:bg-[#1a1a1a] shadow-soft flex flex-col"
           >
