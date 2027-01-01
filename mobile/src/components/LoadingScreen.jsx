@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GiComputerFan } from 'react-icons/gi';
 
 const NAME = 'INNOVA TECH';
-const DURATION = 1300;
+const DURATION = 1450;
 const NBSP = ' ';
+const RING_RADIUS = 44;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const letterVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -25,8 +27,9 @@ const floatingDots = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 export default function LoadingScreen({ show }) {
-  const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
+  const progressCircleRef = useRef(null);
+  const percentTextRef = useRef(null);
 
   useEffect(() => {
     if (!show) return;
@@ -35,8 +38,17 @@ export default function LoadingScreen({ show }) {
 
     const tick = (now) => {
       const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / DURATION) * 100));
-      setProgress(pct);
+      const ratio = Math.min(1, elapsed / DURATION);
+      const pct = Math.round(ratio * 100);
+
+      // Update SVG stroke & percentage text directly via refs to avoid 60fps React re-renders
+      if (progressCircleRef.current) {
+        progressCircleRef.current.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - ratio)}`;
+      }
+      if (percentTextRef.current) {
+        percentTextRef.current.textContent = `${pct}%`;
+      }
+
       if (elapsed < DURATION) {
         frame = requestAnimationFrame(tick);
       } else {
@@ -48,25 +60,23 @@ export default function LoadingScreen({ show }) {
     return () => cancelAnimationFrame(frame);
   }, [show]);
 
-  const fanDuration = 1.6 - (progress / 100) * 1.1;
-
   return (
     <AnimatePresence>
       {show && (
         <motion.div
           initial={false}
           exit={{ clipPath: 'circle(0% at 50% 50%)' }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-          style={{ clipPath: 'circle(150% at 50% 50%)' }}
+          transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
+          style={{ clipPath: 'circle(150% at 50% 50%)', willChange: 'clip-path' }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-7 overflow-hidden bg-primary"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
             {[0, 1, 2].map((i) => (
               <motion.span
                 key={i}
-                className="absolute rounded-full border border-accent/30"
-                initial={{ width: 40, height: 40, opacity: 0.6 }}
-                animate={{ width: 520, height: 520, opacity: 0 }}
+                className="absolute h-[520px] w-[520px] rounded-full border border-accent/30 transform-gpu"
+                initial={{ scale: 40 / 520, opacity: 0.6 }}
+                animate={{ scale: 1, opacity: 0 }}
                 transition={{
                   duration: 2.6,
                   repeat: Infinity,
@@ -131,25 +141,29 @@ export default function LoadingScreen({ show }) {
                 </linearGradient>
               </defs>
               <circle cx="50" cy="50" r="44" fill="none" strokeWidth="3" className="stroke-white/10" />
-              <motion.circle
+              <circle
+                ref={progressCircleRef}
                 cx="50"
                 cy="50"
-                r="44"
+                r={RING_RADIUS}
                 fill="none"
                 strokeWidth="3"
                 strokeLinecap="round"
                 stroke="url(#loader-gradient)"
-                style={{ pathLength: progress / 100 }}
+                strokeDasharray={RING_CIRCUMFERENCE}
+                strokeDashoffset={RING_CIRCUMFERENCE}
               />
             </svg>
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: fanDuration, repeat: Infinity, ease: 'linear' }}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-accent"
+              transition={{ duration: 0.75, repeat: Infinity, ease: 'linear' }}
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-accent transform-gpu"
             >
               <GiComputerFan className="text-3xl" />
             </motion.div>
-            <span className="absolute -bottom-8 font-display text-sm font-bold text-paper/70">{progress}%</span>
+            <span ref={percentTextRef} className="absolute -bottom-8 font-display text-sm font-bold text-paper/70">
+              0%
+            </span>
           </motion.div>
 
           <div className="relative flex overflow-hidden font-display text-3xl font-bold tracking-widest text-paper sm:text-4xl">
