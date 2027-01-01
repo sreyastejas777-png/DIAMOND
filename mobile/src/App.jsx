@@ -31,10 +31,10 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Unmount the loading screen right after the 1450ms progress + brief completion pulse
+    // Unmount the loading screen right after the 1450ms progress + 350ms completion pulse
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 1750);
+    }, 1800);
     return () => clearTimeout(timer);
   }, []);
 

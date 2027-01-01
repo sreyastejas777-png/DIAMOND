@@ -65,9 +65,14 @@ export default function LoadingScreen({ show }) {
       {show && (
         <motion.div
           initial={false}
-          exit={{ clipPath: 'circle(0% at 50% 50%)' }}
-          transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
-          style={{ clipPath: 'circle(150% at 50% 50%)', willChange: 'clip-path' }}
+          exit={{ clipPath: 'circle(0% at 50% 50%)', opacity: 0.98 }}
+          transition={{ duration: 0.65, ease: [0.4, 0, 0.2, 1] }}
+          style={{
+            clipPath: 'circle(75% at 50% 50%)',
+            willChange: 'clip-path, opacity',
+            transform: 'translateZ(0)',
+            contain: 'layout style paint',
+          }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-7 overflow-hidden bg-primary"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -122,10 +127,10 @@ export default function LoadingScreen({ show }) {
             animate={{ scale: complete ? [1, 1.12, 1] : 1, opacity: 1 }}
             transition={
               complete
-                ? { duration: 0.5, ease: 'easeInOut' }
+                ? { duration: 0.35, ease: 'easeInOut' }
                 : { type: 'spring', stiffness: 260, damping: 16 }
             }
-            className="relative mb-3 flex h-32 w-32 items-center justify-center"
+            className="relative mb-3 flex h-32 w-32 items-center justify-center transform-gpu"
           >
             <motion.span
               aria-hidden="true"
